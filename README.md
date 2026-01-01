@@ -72,6 +72,55 @@ Entidad: Role
 ## Diagrama
 Role * <----- * Usuario 1 ----- * Pedido 1 -----> * Línea de Pedido * -----> 1 Producto * ----- Categoría
 
+```mermaid
+classDiagram
+    class Usuario {
+        +int ID_Usuario
+        +String Nombre
+        +String Direccion
+        +String Tipo
+    }
+
+    class Role {
+        +int ID_Role
+        +String Nombre
+    }
+
+    class Pedido {
+        +BSON_ID ID_Pedido
+        +DateTime Fecha
+        +double Total
+        +Object Cliente_Embebido
+    }
+
+    class LineaPedido {
+        +int ID_Linea
+        +int Cantidad
+        +double Subtotal
+    }
+
+    class Producto {
+        +int ID_Producto
+        +String Nombre
+        +double Precio
+        +String Imagen
+    }
+
+    class Categoria {
+        +UUID ID_Categoria
+        +String Nombre
+    }
+
+    %% Relaciones
+    Usuario "*" o-- "*" Role : tiene
+    Usuario "1" -- "*" Pedido : realiza
+    Pedido "1" *-- "*" LineaPedido : compuesto por (embebido)
+    LineaPedido "*" -- "1" Producto : referencia
+    Producto "*" -- "1" Categoria : pertenece
+
+```
+
+
 ## Bases de datos:
 Se analizará ventajas e inconvenientes para gestionar la información y alternativas.
 - BB.DD Relacionales: Para Roles, Usuarios, Categorías y Productos
