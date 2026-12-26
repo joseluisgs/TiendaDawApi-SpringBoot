@@ -1,0 +1,26 @@
+meta {
+  name: TEARDOWN - Limpiar variables
+  type: http
+  seq: 999
+}
+
+get {
+  url: {{baseUrl}}/actuator/health
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setVar("adminToken", "");
+  bru.setVar("userToken", "");
+  bru.setVar("categoriaId", "");
+  bru.setVar("productoId", "");
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  Deja la coleccion limpia para el siguiente run.
+}

@@ -1,0 +1,38 @@
+meta {
+  name: PUT admin - actualizar
+  type: http
+  seq: 24
+}
+
+put {
+  url: {{baseUrl}}/v1/categorias/{{categoriaId}}
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+      "nombre": "Bruno Cat v2",
+      "isDeleted": false
+  }
+}
+
+script:post-response {
+  test("status should be 200", function () {       expect(res.getStatus()).to.equal(200);   });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  Actualizacion completa.
+}

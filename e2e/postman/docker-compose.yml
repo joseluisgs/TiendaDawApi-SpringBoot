@@ -1,0 +1,29 @@
+# T54 — Newman en contenedor (sin npm), igual que en las tiendas .NET.
+# Se lanza desde e2e/run-all.mjs o a mano:
+#   docker compose -f e2e/postman/docker-compose.yml run --rm newman
+services:
+  newman:
+    image: postman/newman:alpine
+    container_name: tienda-e2e-newman
+    working_dir: /etc/newman
+    volumes:
+      # newman resuelve los paths relativos al cwd
+      - ./Tienda-SpringBoot.postman_collection.json:/etc/newman/Tienda-SpringBoot.postman_collection.json:ro
+      - ./Tienda-SpringBoot.postman_environment.json:/etc/newman/Tienda-SpringBoot.postman_environment.json:ro
+      - ./reports:/etc/newman/reports
+    environment:
+      - BASE_URL=${BASE_URL:-http://host.docker.internal:3000}
+    command: >
+      run Tienda-SpringBoot.postman_collection.json
+      -e Tienda-SpringBoot.postman_environment.json
+      --env-var baseUrl=${BASE_URL:-http://host.docker.internal:3000}
+      --reporters cli,junit,json
+      --reporter-junit-export /etc/newman/reports/junit-report.xml
+      --reporter-json-export /etc/newman/reports/report.json
+      --timeout-request 30000
+      --timeout-script 5000
+      --delay-request 250
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Si la API aún no está, reintenta (máx. 3)
+    restart: on-failure:3

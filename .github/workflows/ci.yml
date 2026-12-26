@@ -33,7 +33,7 @@ jobs:
         run: ./gradlew integrationTest --console=plain
 
       - name: Suite E2E (arranca la API él solo)
-        run: node automation/test-runner.mjs
+        run: node e2e/automation/test-runner.mjs
 
       - name: Informe de cobertura
         if: always()

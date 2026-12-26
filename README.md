@@ -66,7 +66,7 @@ con su propio login por sesión.
 | Seguridad | Spring Security + JWT (auth0 java-jwt) |
 | API docs | springdoc-openapi (Swagger UI) |
 | Tests | JUnit 5, Mockito, MockMvc, Testcontainers, JaCoCo |
-| E2E | Node 18+ nativo (`automation/test-runner.mjs`, sin npm) |
+| E2E | Node 18+ nativo (`e2e/automation/test-runner.mjs`, sin npm) |
 | Contenedores | Docker / Docker Compose |
 
 ## 🚀 Inicio Rápido
@@ -151,10 +151,10 @@ start build\reports\jacoco\html\index.html
 
 ```powershell
 # Modo auto: si la API no está, la arranca él (gradlew bootRun) y la para al final
-node automation/test-runner.mjs
+node e2e/e2e/automation/test-runner.mjs
 
 # Modo externo: solo la suite, contra una API ya levantada
-$env:BASE_URL="https://localhost:3000"; node automation/test-runner.mjs
+$env:BASE_URL="https://localhost:3000"; node e2e/e2e/automation/test-runner.mjs
 ```
 
 - Node **18+ nativo**, sin `npm install`.

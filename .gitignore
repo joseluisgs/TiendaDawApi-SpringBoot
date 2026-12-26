@@ -13,3 +13,5 @@ GUIA-MEJORA.md
 *.keystore
 !**/cert/server_keystore.p12
 
+# Informes generados por las suites E2E (automation, bruno, newman)
+e2e/**/reports/

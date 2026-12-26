@@ -30,7 +30,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(__dirname, "..", "..");   // TiendaDawApi-SpringBoot (estamos en e2e/automation)
 const API_DIR = path.join(ROOT, "tienda-api-spring-boot");
 
 const CONFIG = {
@@ -138,9 +138,16 @@ async function fetchAny(url) {
 async function waitForApi(timeoutMs = 180000) {
   const inicio = Date.now();
   while (Date.now() - inicio < timeoutMs) {
-    for (const p of CONFIG.healthPaths) {
-      if (await fetchAny(CONFIG.baseUrl + p)) return true;
-    }
+    // Hay que esperar a que el health devuelva 200: mientras corren los
+    // ApplicationRunner (esquema de Cassandra...) readinessState está en
+    // OUT_OF_SERVICE y el health sale 503 aunque la API ya responda.
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 2500);
+      const res = await fetch(CONFIG.baseUrl + "/actuator/health", { signal: ctrl.signal });
+      clearTimeout(t);
+      if (res.status === 200) return true;
+    } catch { /* aún no arranca */ }
     await sleep(1000);
   }
   return false;
@@ -716,6 +723,23 @@ async function runSuite() {
   });
 
   await test("Estadísticas: precios → 200 (o 503 si Cassandra no está, nunca 500)", async () => {
+    // T49: el punto de precio solo se registra al crear o actualizar por API; en una
+    // BD recién puesta a cero el producto 1 (de data.sql) todavía no tiene ninguno.
+    const prod = await req("GET", "/v1/productos/1");
+    assertEq(st(prod), 200, "GET producto 1");
+    const upd = await req("PUT", "/v1/productos/1", {
+      token: adminToken,
+      body: {
+        marca: prod.json.marca,
+        modelo: prod.json.modelo,
+        descripcion: prod.json.descripcion,
+        precio: prod.json.precio,
+        stock: prod.json.stock,
+        categoria: prod.json.categoria,
+      },
+    });
+    assertEq(st(upd), 200, "PUT producto 1 (registra el precio en Cassandra)");
+
     const r = await req("GET", "/v1/estadisticas/precios?productoId=1", { token: adminToken });
     assertIn(st(r), [200, 503], "status");
     if (r.status === 200) {

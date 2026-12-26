@@ -1,0 +1,23 @@
+meta {
+  name: GET fichero inexistente
+  type: http
+  seq: 50
+}
+
+get {
+  url: {{baseUrl}}/v1/storage/bruno-no-existe.png
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("status should be 404", function () {       expect(res.getStatus()).to.equal(404);   });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  Storage versionado (/v1/storage) y fichero inexistente.
+}
