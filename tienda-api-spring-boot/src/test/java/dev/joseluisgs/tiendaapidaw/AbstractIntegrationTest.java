@@ -1,5 +1,6 @@
 package dev.joseluisgs.tiendaapidaw;
 
+import org.hibernate.dialect.PostgreSQLDialect;
 import org.junit.jupiter.api.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,7 +65,7 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
         registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
-        registry.add("spring.jpa.database-platform", () -> "org.hibernate.dialect.PostgreSQLDialect");
+        registry.add("spring.jpa.database-platform", () -> PostgreSQLDialect.class.getName());
 
         // MongoDB para Pedidos. OJO (D42): Spring Boot 4 movió la conexión a spring.mongodb.*
         // (spring.data.mongodb.uri ya NO se lee para conectar) — de ahí el localhost:27017.

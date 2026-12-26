@@ -40,7 +40,7 @@ public class StorageControllerTest {
 
         // Realizar la solicitud GET al controlador (el controlador NO está versionado: /storage)
         MockHttpServletResponse response = mockMvc.perform(
-                        get("/storage/" + mockFile.getName()))
+                        get("/v1/storage/" + mockFile.getName()))
                 .andReturn().getResponse();
 
         // Verificar la respuesta

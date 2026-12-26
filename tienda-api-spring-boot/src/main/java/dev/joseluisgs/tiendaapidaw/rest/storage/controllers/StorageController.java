@@ -19,8 +19,8 @@ import java.io.IOException;
 
 @RestController
 @Slf4j
-// Es la ruta del controlador, no le pongas nada mas para que genere la ruta bien
-@RequestMapping("/storage")
+// T42: storage pasa a formar parte de la API versionada (/v1/storage)
+@RequestMapping("${api.version}/storage")
 // @PreAuthorize("hasRole('USER')") // OJO, si tenemos la pagina web, no podemos poner esto (no lo vemos!)
 public class StorageController {
     private final StorageService storageService;

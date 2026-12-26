@@ -88,10 +88,10 @@ class SecurityConfigTest {
     @Test
     @DisplayName("Las imágenes del storage se siguen sirviendo sin token")
     void storage_sinToken_noEsProhibido() throws Exception {
-        int status = mockMvc.perform(get("/storage/no-existe.txt"))
+        int status = mockMvc.perform(get("/v1/storage/no-existe.txt"))
                 .andReturn().getResponse().getStatus();
         assertFalse(status == 401 || status == 403,
-                "GET /storage/** tiene que seguir siendo público, ha devuelto " + status);
+                "GET /v1/storage/** tiene que seguir siendo público, ha devuelto " + status);
     }
 
     @Test
