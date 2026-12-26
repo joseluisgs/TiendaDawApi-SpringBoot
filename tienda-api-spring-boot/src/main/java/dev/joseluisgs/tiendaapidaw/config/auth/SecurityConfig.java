@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -12,11 +13,18 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
@@ -62,6 +70,11 @@ public class SecurityConfig {
                         .requestMatchers("/error/**").permitAll()
                         // Abrimos a Swagger -- Quitar en producción
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        // T26: health e info abiertos, es la base del automation
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info")
+                        .permitAll()
+                        // T28: la página de GraphiQL. En prod está deshabilitada en properties
+                        .requestMatchers("/graphiql", "/graphiql/**").permitAll()
                         // Recursos estáticos, imágenes y webjars
                         .requestMatchers("/static/**", "/images/**", "/webjars/**").permitAll()
                         // Web Thymeleaf: gestiona su propia sesión (ProductosWebController).
@@ -78,8 +91,12 @@ public class SecurityConfig {
                                 "/" + apiVersion + "/productos",
                                 "/" + apiVersion + "/productos/*").permitAll()
                         // Todo lo demás (resto de la API, GraphQL, subidas a storage) exige token.
-                        // Sin token responde 403 vacío hoy; el 401/403 JSON es T25.
                         .anyRequest().authenticated())
+
+                // T25: 401/403 en JSON (antes salía un 403 vacío sin cuerpo)
+                .exceptionHandling(handler -> handler
+                        .authenticationEntryPoint(this::unauthorized)
+                        .accessDeniedHandler(this::forbidden))
 
                 // Añadimos el filtro de autenticación
                 .authenticationProvider(authenticationProvider()).addFilterBefore(
@@ -87,6 +104,34 @@ public class SecurityConfig {
 
         // Devolvemos la configuración
         return http.build();
+    }
+
+    /**
+     * T25 — responde 401 con ProblemDetail cuando no hay token (o no vale).
+     */
+    private void unauthorized(HttpServletRequest request, HttpServletResponse response,
+                              AuthenticationException authException) throws IOException {
+        writeProblem(response, HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized",
+                "Falta el token de acceso o no es valido");
+    }
+
+    /**
+     * T25 — responde 403 con ProblemDetail cuando el usuario está autenticado pero no puede.
+     */
+    private void forbidden(HttpServletRequest request, HttpServletResponse response,
+                           AccessDeniedException accessDeniedException) throws IOException {
+        writeProblem(response, HttpServletResponse.SC_FORBIDDEN, "Forbidden",
+                "No tienes permisos para este recurso");
+    }
+
+    private void writeProblem(HttpServletResponse response, int status, String title, String detail)
+            throws IOException {
+        response.setStatus(status);
+        response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.getWriter().write("{\"type\":\"https://tools.ietf.org/html/rfc7231#section-"
+                + status + "\",\"title\":\"" + title + "\",\"status\":" + status
+                + ",\"detail\":\"" + detail + "\"}");
     }
 
     @Bean

@@ -78,7 +78,8 @@ class PedidosRestControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON))
                 .andReturn().getResponse();
 
-        assertEquals(403, response.getStatus());
+        // T25: sin token ahora responde 401 con ProblemDetail (antes era un 403 vacío)
+        assertEquals(401, response.getStatus());
     }
 
     @Test
