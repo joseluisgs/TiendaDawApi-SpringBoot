@@ -1,0 +1,44 @@
+name: CI
+
+# T40 — verificación automática: unit + cobertura, integración con TestContainers
+# y la suite E2E contra la API real (la arranca el propio runner).
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests + cobertura (check)
+        working-directory: tienda-api-spring-boot
+        run: ./gradlew check --console=plain
+
+      - name: Integration tests (TestContainers)
+        working-directory: tienda-api-spring-boot
+        run: ./gradlew integrationTest --console=plain
+
+      - name: Suite E2E (arranca la API él solo)
+        run: node automation/test-runner.mjs
+
+      - name: Informe de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: tienda-api-spring-boot/build/reports/jacoco
+          if-no-files-found: ignore

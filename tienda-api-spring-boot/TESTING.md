@@ -4,71 +4,77 @@
 
 Este proyecto implementa una **estrategia híbrida de testing** que combina:
 
-### ✅ Tests Rápidos con H2 (Unit & Integration)
+### ✅ Tests Rápidos (`gradlew test`)
 - Usados para desarrollo local y CI rápido
-- Base de datos en memoria H2 para PostgreSQL
-- MongoDB embebido para Pedidos
-- Tests existentes **NO MODIFICADOS**
+- Base de datos en memoria H2 para PostgreSQL (perfil `dev`)
+- Repositorios y servicios mockeados con Mockito
+- **173 tests, 0 fallos**
 
-### �� Tests Robustos con TestContainers (Integration)
-- PostgreSQL 15 real
-- MongoDB 5.0 real
+### 🐳 Tests Robustos con TestContainers (`gradlew integrationTest`)
+- PostgreSQL 16 real
+- MongoDB 7 real
 - Redis 7 real
-- Tests de integración completos
-- Verificación en entornos reales
+- **18 tests, 0 fallos** (fuera de `test` por el tag `integration`)
+
+### 🌐 Tests E2E (`node automation/test-runner.mjs`)
+- **55 peticiones** contra la API real (la arranca el propio runner si hace falta)
+- Node nativo, sin npm; modo auto y modo externo (`BASE_URL=`)
 
 ## 🗂️ Estructura de Tests
 
 ```
-src/test/java/dev/joseluisgs/tiendaapispringboot/
-├── AbstractIntegrationTest.java        # Base TestContainers (PostgreSQL + MongoDB + Redis)
+src/test/java/dev/joseluisgs/tiendaapidaw/
+├── AbstractIntegrationTest.java                 # Base TestContainers + @Tag("integration")
 ├── integration/
+│   ├── PedidosMongoIntegrationTest.java         ✅ 7 tests
 │   └── database/
-│       ├── ProductosPostgreSQLIntegrationTest.java  ✅ IMPLEMENTADO
-│       └── PedidosMongoDBIntegrationTest.java      ✅ IMPLEMENTADO
-├── rest/                               # Tests existentes con H2 (NO TOCAR)
-│   ├── productos/
-│   │   ├── controllers/
-│   │   ├── services/
-│   │   ├── mappers/
-│   │   └── repositories/
-│   ├── pedidos/
-│   ├── categorias/
-│   ├── auth/
-│   └── users/
-└── storage/                           # Tests existentes (NO TOCAR)
+│       ├── ProductosPostgreSQLIntegrationTest.java  ✅ 5 tests
+│       └── PedidosMongoDBIntegrationTest.java      ✅ 6 tests
+├── config/                                      # Seguridad, errores, rate limit, versión
+├── rest/                                        # Controllers, services, repositories
+│   ├── productos/  ├── pedidos/  ├── categorias/
+│   ├── auth/       └── users/
+└── storage/                                     # StorageService y controller
 ```
 
 ## 🚀 Comandos de Ejecución
 
-### Tests Rápidos (H2 - Development)
+### Tests Rápidos (sin Docker)
 ```bash
 ./gradlew test
 ```
-- ⚡ Ejecución rápida (~30-60 segundos)
-- 💾 Base de datos en memoria
+- ⚡ Ejecución rápida (~40 segundos)
+- 💾 H2 en memoria y mocks
 - 🔄 Ideal para desarrollo iterativo
 
-### Tests de Integración (TestContainers)
+### Tests de Integración (TestContainers, requiere Docker)
 ```bash
-./gradlew test -PintegrationTest --tests "*IntegrationTest"
+./gradlew integrationTest
 ```
-- 🐳 Contenedores Docker reales
-- 🎯 Verificación robusta
-- 🕒 Más lento (~2-3 minutos)
+- 🐳 Contenedores Docker reales (PostgreSQL, MongoDB y Redis)
+- 🎯 Verificación en entornos reales (~1 minuto)
 
 ### Tests Específicos
 ```bash
-# PostgreSQL Integration Tests
-./gradlew test -PintegrationTest --tests "*ProductosPostgreSQL*"
+# Solo los de PostgreSQL
+./gradlew integrationTest --tests "*ProductosPostgreSQL*"
 
-# MongoDB Integration Tests  
-./gradlew test -PintegrationTest --tests "*PedidosMongoDB*"
+# Solo los de MongoDB
+./gradlew integrationTest --tests "*PedidosMongo*"
 ```
 
 ### Todos los Tests + Cobertura
 ```bash
-./gradlew clean test jacocoTestReport
+./gradlew clean check
+```
+
+### Suite E2E (API real)
+```bash
+# La arranca el propio runner si no está levantada
+node ../automation/test-runner.mjs
+
+# O contra una API ya levantada
+BASE_URL=https://localhost:3000 node ../automation/test-runner.mjs
 ```
 
 ## 📋 Tests Implementados
@@ -146,7 +152,7 @@ src/test/java/dev/joseluisgs/tiendaapispringboot/
 
 **PostgreSQL:**
 ```
-postgres:15
+postgres:16
 Database: tienda_test
 User: test_user
 Password: test_pass
@@ -154,7 +160,7 @@ Password: test_pass
 
 **MongoDB:**
 ```
-mongo:5.0
+mongo:7
 Database: tienda_test
 ```
 
@@ -163,6 +169,10 @@ Database: tienda_test
 redis:7-alpine
 Port: 6379
 ```
+
+> Los contenedores se arrancan **una sola vez por JVM** (bloque estático en
+> `AbstractIntegrationTest`), no con `@Container`: si no, se paraban al terminar
+> cada clase y los pools quedaban apuntando a contenedores muertos.
 
 ## 📚 Referencias
 
@@ -194,12 +204,11 @@ Pendientes para completar la suite:
 
 ## ✅ Estado Actual
 
-**Tests Existentes:** 143 tests, 127 passing (16 fallos pre-existentes - NO TOCAR)
+| Suite | Comando | Tests | Resultado |
+|---|---|---|---|
+| Unit + MockMvc | `gradlew test` | **173** | ✅ 0 fallos |
+| Integración (TestContainers) | `gradlew integrationTest` | **18** | ✅ 0 fallos |
+| E2E (API real) | `node ../automation/test-runner.mjs` | **55** | ✅ 0 fallos (exit 0) |
+| **Total** | | **246** | ✅ |
 
-**Tests Nuevos TestContainers:**
-- ✅ ProductosPostgreSQLIntegrationTest: 5 tests, 5 passing
-- ✅ PedidosMongoDBIntegrationTest: 6 tests, 6 passing
-
-**Total:** 154 tests, 138 passing (89.6% success rate)
-
-**Cobertura:** Pendiente de cálculo completo con `jacocoTestReport`
+**Cobertura (JaCoCo):** umbral actual en `check` → **50% líneas / 30% ramas** (objetivo final 75/70, sube en Fase 5).
