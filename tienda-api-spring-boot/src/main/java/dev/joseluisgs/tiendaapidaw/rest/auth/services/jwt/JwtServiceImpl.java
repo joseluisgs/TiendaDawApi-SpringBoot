@@ -3,11 +3,14 @@ package dev.joseluisgs.tiendaapidaw.rest.auth.services.jwt;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
+import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
@@ -20,21 +23,53 @@ import java.util.function.Function;
 @Service
 @Slf4j
 public class JwtServiceImpl implements JwtService {
-    @Value("${jwt.secret}")
+    @Value("${jwt.secret:}")
     private String jwtSigningKey;
 
     @Value("${jwt.expiration}")
     private Long jwtExpiration;
 
+    @Value("${spring.profiles.active:}")
+    private String activeProfiles;
+
+    /**
+     * T21 — el secreto ya no viaja en el repositorio, se pide por variable de entorno (JWT_SECRET).
+     * <ul>
+     *   <li><b>prod</b>: sin JWT_SECRET no se arranca (falla rápido y claro)</li>
+     *   <li><b>dev/test</b>: si no está, se genera un secreto efímero para esa sesión, así que
+     *       no hace falta exportar nada para desarrollar y no queda ningún secreto en git</li>
+     * </ul>
+     */
+    @PostConstruct
+    void checkSigningKey() {
+        if (StringUtils.hasText(jwtSigningKey)) {
+            return;
+        }
+        if (activeProfiles != null && activeProfiles.contains("prod")) {
+            throw new IllegalStateException(
+                    "JWT_SECRET no esta definido. Genera uno (p. ej. openssl rand -base64 64) y "
+                            + "exportalo como variable de entorno antes de arrancar en produccion.");
+        }
+        byte[] random = new byte[64];
+        new SecureRandom().nextBytes(random);
+        jwtSigningKey = Base64.getEncoder().encodeToString(random);
+        log.warn("JWT_SECRET no definido: generado un secreto efimero para esta sesion. "
+                + "Los tokens emitidos no sobreviviran al reinicio.");
+    }
+
     /**
      * Extrae el nombre de usuario del token
+     * <p>
+     * T20: se verifica la FIRMA (HMAC512) y la expiración antes de leer ningún claim.
+     * Antes se usaba JWT.decode(), que solo decodifica: cualquier token forjado valía.
      *
      * @param token token
      * @return nombre de usuario
+     * @throws com.auth0.jwt.exceptions.JWTVerificationException si la firma no vale o ha expirado
      */
     @Override
     public String extractUserName(String token) {
-        log.info("Extracting username from token " + token);
+        log.debug("Extrayendo el usuario del token (firma y expiración verificadas)");
         return extractClaim(token, DecodedJWT::getSubject);
     }
 
@@ -51,29 +86,33 @@ public class JwtServiceImpl implements JwtService {
     }
 
     /**
-     * Genera un token con datos extra
+     * Comprueba que el token es válido para ese usuario
+     * <p>
+     * T20: la firma y la expiración las comprueba ya extractClaim() con JWT.require(...).verify()
      *
      * @param token       token
      * @param userDetails Detalles del usuario
-     * @return token
+     * @return true si la firma, el usuario y la expiración son correctos
      */
     @Override
     public boolean isTokenValid(String token, UserDetails userDetails) {
-        log.info("Validating token " + token + " for user " + userDetails.getUsername());
+        log.debug("Validando el token para el usuario {}", userDetails.getUsername());
         final String userName = extractUserName(token);
         return (userName.equals(userDetails.getUsername())) && !isTokenExpired(token);
     }
 
     /**
-     * Genera un token con datos extra
+     * Decodifica el token VERIFICANDO su firma y su expiración
      *
      * @param token           token
      * @param claimsResolvers Detalles del usuario
      * @return token
+     * @throws com.auth0.jwt.exceptions.JWTVerificationException si la firma o la expiración no valen
      */
     private <T> T extractClaim(String token, Function<DecodedJWT, T> claimsResolvers) {
-        log.info("Extracting claim from token " + token);
-        final DecodedJWT decodedJWT = JWT.decode(token);
+        final DecodedJWT decodedJWT = JWT.require(Algorithm.HMAC512(getSigningKey()))
+                .build()
+                .verify(token);
         return claimsResolvers.apply(decodedJWT);
     }
 
