@@ -57,8 +57,8 @@ function run(cmd, { cwd = ROOT, tolerar = false } = {}) {
 
 function disponible(cmd) {
   try {
-    return spawnSync(cmd, ["--version"], { encoding: "utf8", shell: true }).status === 0
-        || spawnSync(cmd, ["version"], { encoding: "utf8", shell: true }).status === 0;
+    return spawnSync(`${cmd} --version`, { encoding: "utf8", shell: true }).status === 0
+        || spawnSync(`${cmd} version`, { encoding: "utf8", shell: true }).status === 0;
   } catch {
     return false;
   }

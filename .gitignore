@@ -15,3 +15,5 @@ GUIA-MEJORA.md
 
 # Informes generados por las suites E2E (automation, bruno, newman)
 e2e/**/reports/
+
+e2e/logs/
