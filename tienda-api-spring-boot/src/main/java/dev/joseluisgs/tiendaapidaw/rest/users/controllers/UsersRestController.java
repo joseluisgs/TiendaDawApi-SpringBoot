@@ -164,7 +164,7 @@ public class UsersRestController {
      * @return Datos del usuario
      */
     @GetMapping("/me/profile")
-    @PreAuthorize("hasRole('ADMIN')") // Solo los admin pueden acceder
+    @PreAuthorize("hasRole('USER')") // Mi perfil: lo ve el propio usuario (antes decía ADMIN por error)
     public ResponseEntity<UserInfoResponse> me(@AuthenticationPrincipal User user) {
         log.info("Obteniendo usuario");
         // Esta autenticado, por lo que devolvemos sus datos ya sabemos su id

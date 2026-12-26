@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.ErrorResponseException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -93,6 +94,17 @@ public class GlobalExceptionHandler {
     }
 
     // ------------------------------------------------------------ 401 / 403 / 404
+
+    /**
+     * Credenciales inválidas en el signin: BadCredentialsException /
+     * UsernameNotFoundException. Sin este handler caían al 500 genérico (T47 del E2E).
+     */
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail onNoAutenticado(AuthenticationException ex) {
+        log.debug("Autenticacion fallida: {}", ex.getMessage());
+        return problem(HttpStatus.UNAUTHORIZED, "Unauthorized",
+                "Usuario o contrasena incorrectos", RFC_9110_401);
+    }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ProblemDetail onSinPermisos(AccessDeniedException ex) {
