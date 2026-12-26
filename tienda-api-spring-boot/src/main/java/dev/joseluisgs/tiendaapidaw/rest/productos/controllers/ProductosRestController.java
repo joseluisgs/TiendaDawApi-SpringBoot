@@ -67,7 +67,6 @@ public class ProductosRestController {
     // Repositorio de productos
     private final ProductosService productosService;
     private final PaginationLinksUtils paginationLinksUtils;
-    // T49: feed de actividad en Cassandra + usuario autenticado para atribuir la vista
     private final CassandraHistorialService historial;
     private final UsersRepository usersRepository;
 
@@ -156,12 +155,6 @@ public class ProductosRestController {
         return ResponseEntity.ok(producto);
     }
 
-    /**
-     * T49 — feed de actividad: quién ha visto qué producto.
-     * <p>
-     * El catálogo es público, así que solo se registra si hay usuario autenticado;
-     * y nunca se rompe la lectura por un fallo de Cassandra.
-     */
     private void registrarVista(Long id, ProductoResponse producto) {
         try {
             Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();

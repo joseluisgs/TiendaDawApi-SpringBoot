@@ -15,15 +15,6 @@ import java.util.Deque;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * T27 — límite de intentos de login.
- * <p>
- * Ventana deslizante por IP sobre {@code /v1/auth/signin}: si se supera el número de
- * intentos en la ventana configurada se responde <b>429 Too Many Requests</b>.
- * <p>
- * OJO: en producción detrás de un proxy hay que leer {@code X-Forwarded-For} o todas las
- * peticiones contarían como una sola (la IP del proxy). Aquí se usa la IP remota directa.
- */
 @Component
 @Slf4j
 public class SignInRateLimitInterceptor implements HandlerInterceptor {

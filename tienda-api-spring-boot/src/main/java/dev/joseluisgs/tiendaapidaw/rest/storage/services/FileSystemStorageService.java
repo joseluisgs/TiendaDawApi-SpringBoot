@@ -96,7 +96,6 @@ public class FileSystemStorageService implements StorageService {
     @Override
     public Stream<Path> loadAll() {
         log.info("Cargando todos los ficheros almacenados");
-        // D22: Files.walk abre un stream de ficheros que hay que cerrar; se materializa la
         // lista y se devuelve un stream nuevo para no devolver un stream ya cerrado.
         try (Stream<Path> walk = Files.walk(this.rootLocation, 1)) {
             return walk.filter(path -> !path.equals(this.rootLocation))

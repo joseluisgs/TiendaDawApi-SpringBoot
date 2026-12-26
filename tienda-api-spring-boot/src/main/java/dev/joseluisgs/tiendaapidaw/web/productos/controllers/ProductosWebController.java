@@ -223,7 +223,6 @@ public class ProductosWebController {
         return "redirect:/productos";
     }
 
-    // T23: el borrado era un GET (cualquiera con la URL borraba); ahora es un POST protegido por CSRF
     @PostMapping("/delete/{id}")
     public String delete(@PathVariable("id") Long id, HttpSession session) {
 
@@ -253,7 +252,6 @@ public class ProductosWebController {
 
     @PostMapping("/update-image/{id}")
     public String updateProductImage(@PathVariable("id") Long productId, @RequestParam("imagen") MultipartFile imagen, HttpSession session) {
-        // T22: este POST no comprobaba la sesión y podía subirse sin estar logueado
         if (!isLoggedAndSessionIsActive(session)) {
             log.info("No hay sesión o no está logueado volvemos al login");
             return "redirect:/productos/login";

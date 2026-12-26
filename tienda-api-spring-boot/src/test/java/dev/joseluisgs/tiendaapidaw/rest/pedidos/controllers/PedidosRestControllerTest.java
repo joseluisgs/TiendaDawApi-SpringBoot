@@ -90,7 +90,6 @@ class PedidosRestControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON))
                 .andReturn().getResponse();
 
-        // T25: sin token ahora responde 401 con ProblemDetail (antes era un 403 vacío)
         assertEquals(401, response.getStatus());
     }
 
@@ -288,7 +287,6 @@ class PedidosRestControllerTest {
                                 .content(mapper.writeValueAsString(pedido1)))
                 .andReturn().getResponse();
 
-        // Assert: D24 - hay una sola ProductoNotFound y responde 404 (antes la de
         // pedidos era una clase gemela que devolvía 400)
         assertAll(
                 () -> assertEquals(404, response.getStatus())

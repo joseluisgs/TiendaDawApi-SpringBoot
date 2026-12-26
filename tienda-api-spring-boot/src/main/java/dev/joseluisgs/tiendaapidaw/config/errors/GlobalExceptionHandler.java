@@ -31,15 +31,6 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * T29 — manejo único de errores de la API con ProblemDetail (RFC 9457).
- * <p>
- * Antes había 4 {@code handleValidationExceptions} duplicados (uno por controller) y el resto de
- * excepciones caían al handler por defecto de Boot, con un formato distinto según el endpoint.
- * <p>
- * Contrato de respuesta: {@code application/problem+json} con {@code type}, {@code title},
- * {@code status}, {@code detail} y, cuando aplica, {@code errors} (mapa campo → mensaje).
- */
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
@@ -95,10 +86,6 @@ public class GlobalExceptionHandler {
 
     // ------------------------------------------------------------ 401 / 403 / 404
 
-    /**
-     * Credenciales inválidas en el signin: BadCredentialsException /
-     * UsernameNotFoundException. Sin este handler caían al 500 genérico (T47 del E2E).
-     */
     @ExceptionHandler(AuthenticationException.class)
     public ProblemDetail onNoAutenticado(AuthenticationException ex) {
         log.debug("Autenticacion fallida: {}", ex.getMessage());

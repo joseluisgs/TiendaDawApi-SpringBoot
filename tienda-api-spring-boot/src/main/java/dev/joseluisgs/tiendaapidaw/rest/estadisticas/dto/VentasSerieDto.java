@@ -2,14 +2,6 @@ package dev.joseluisgs.tiendaapidaw.rest.estadisticas.dto;
 
 import java.util.List;
 
-/**
- * T50 — serie temporal de ventas con los periodos vacíos rellenos a cero,
- * para poder pintar la gráfica sin huecos.
- *
- * @param agrupar {@code dia}, {@code semana} (ISO 8601) o {@code mes}
- * @param series  una fila por periodo, en orden cronológico
- * @param totales suma de la serie (misma ventana)
- */
 public record VentasSerieDto(
         String agrupar,
         List<Punto> series,

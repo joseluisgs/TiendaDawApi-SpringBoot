@@ -13,14 +13,6 @@ import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * T44 — Swagger alineado con la API (V4 y V5 de la §4):
- * <ul>
- *   <li>el grupo cubre <b>toda</b> la API versionada, no solo productos;</li>
- *   <li>{@code Info.version} sale de la MISMA fuente que las rutas ({@code ApiVersion});</li>
- *   <li>un solo {@code externalDocs} (antes había dos y el segundo pisaba al primero).</li>
- * </ul>
- */
 @Configuration
 class SwaggerConfig {
 
@@ -76,7 +68,6 @@ class SwaggerConfig {
     GroupedOpenApi httpApi() {
         return GroupedOpenApi.builder()
                 .group("https")
-                // T44: TODA la API versionada (auth, categorias, pedidos, productos, storage y users)
                 .pathsToMatch(apiVersion.getPath() + "/**")
                 .displayName("API Tienda Spring Boot DAW 2025/2026")
                 .build();

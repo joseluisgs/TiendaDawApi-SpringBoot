@@ -65,7 +65,7 @@ e2e/
 │   ├── 2 - CATEGORIAS/      CRUD completo con rol USER y ADMIN
 │   ├── 3 - PRODUCTOS/       CRUD, validación y permisos
 │   ├── 4 - USUARIOS/        listado, perfil, 404
-│   ├── 5 - STORAGE/         /v1/storage (T42)
+│   ├── 5 - STORAGE/         /v1/storage
 │   ├── 6 - ESTADISTICAS/    401 sin token, resumen, inventario
 │   ├── 7 - GRAPHQL/         con y sin token
 │   └── 90 - TEARDOWN/       deja las variables limpias

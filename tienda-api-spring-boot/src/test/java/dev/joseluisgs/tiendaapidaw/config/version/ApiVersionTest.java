@@ -7,13 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * T43 — la versión se valida y se normaliza en un solo sitio.
- * <p>
- * Antes {@code api.version} se leía a pelo en 9 lugares sin comprobar nada: un valor
- * {@code api/v1} o {@code V1} desviaba rutas, seguridad, WebSocket y Swagger sin que
- * el arranque fallara.
- */
 class ApiVersionTest {
 
     @Test

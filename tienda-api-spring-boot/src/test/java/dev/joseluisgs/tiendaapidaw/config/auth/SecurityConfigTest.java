@@ -23,11 +23,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * T22 + T23 + T25 + T26 + T28 — la API no es de acceso libre y los errores salen en JSON.
- * <p>
- * Antes: {@code permitAll} sobre /v1/**, {@code csrf.disable()} global y un 403 vacío sin cuerpo.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 class SecurityConfigTest {
@@ -37,7 +32,6 @@ class SecurityConfigTest {
     @Autowired
     private MockMvc mockMvc;
 
-    // ---------------------------------------------------------------- T22
 
     @Test
     @DisplayName("El catálogo sigue siendo público: GET /v1/productos sin token")
@@ -107,7 +101,6 @@ class SecurityConfigTest {
                 .andExpect(status().isUnauthorized());
     }
 
-    // ---------------------------------------------------------------- T26
 
     @Test
     @DisplayName("/actuator/health/liveness está abierto sin token (base del automation)")
@@ -124,7 +117,6 @@ class SecurityConfigTest {
                 .andExpect(status().isUnauthorized());
     }
 
-    // ---------------------------------------------------------------- T28
 
     @Test
     @DisplayName("GraphiQL está disponible en dev (en prod está deshabilitado)")
@@ -134,7 +126,6 @@ class SecurityConfigTest {
                 "GraphiQL tiene que estar disponible en dev, ha devuelto " + status);
     }
 
-    // ---------------------------------------------------------------- T23
 
     @Test
     @DisplayName("La web de login lleva token CSRF en el formulario")

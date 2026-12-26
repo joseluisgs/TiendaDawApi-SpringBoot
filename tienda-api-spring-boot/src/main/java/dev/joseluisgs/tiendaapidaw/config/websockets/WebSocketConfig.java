@@ -16,7 +16,6 @@ import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry
 @EnableWebSocket
 public class WebSocketConfig implements WebSocketConfigurer {
 
-    // T43: la versión validada y normalizada sale del bean ApiVersion
     private final ApiVersion apiVersion;
 
     public WebSocketConfig(ApiVersion apiVersion) {

@@ -23,16 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 
-/**
- * T50 — estadísticas de la tienda (inspirado en el {@code EstadisticasController} .NET).
- * <p>
- * Son solo lectura y están reservadas al rol <b>ADMIN</b> porque incluyen cifras de
- * negocio y datos de clientes. Todas las vistas se calculan al vuelo: no hay tablas
- * de agregados ni trabajos de fondo.
- * <p>
- * Excepción: {@code /precios} lee el histórico de <b>Cassandra</b> y responde 503 si
- * el nodo no está disponible (la API sigue funcionando en modo degradado).
- */
 @RestController
 @RequestMapping("${api.version}/estadisticas")
 @PreAuthorize("hasRole('ADMIN')")

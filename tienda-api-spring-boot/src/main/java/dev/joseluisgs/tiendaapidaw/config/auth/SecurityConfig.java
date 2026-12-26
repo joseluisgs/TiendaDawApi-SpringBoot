@@ -35,7 +35,6 @@ public class SecurityConfig {
     // private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final UserDetailsService userService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-    // T43: la versión validada y normalizada sale del bean ApiVersion (una sola fuente)
     private final ApiVersion apiVersion;
 
     @Autowired
@@ -52,7 +51,6 @@ public class SecurityConfig {
                 // Requerimos HTTPS para todas las peticiones, pero ojo que devuelve 302 para los test
                 // .requiresChannel(channel -> channel.anyRequest().requiresSecure())
 
-                // T23: CSRF selectivo. La API es stateless con JWT (no aporta nada y rompería
                 // las peticiones), pero la web Thymeleaf sí lo necesita.
                 .csrf(csrf -> csrf.ignoringRequestMatchers(
                         apiVersion.getPath() + "/**",
@@ -62,7 +60,6 @@ public class SecurityConfig {
                         "/error/**"))
                 // Sesiones
                 .sessionManagement(manager -> manager.sessionCreationPolicy(STATELESS))
-                // T22: fuera el permitAll global de /v1/**. Se declara ruta a ruta.
                 // Los roles (ADMIN/USER) los siguen poniendo @PreAuthorize en cada controlador:
                 // esto es solo la primera línea de defensa.
 
@@ -70,15 +67,12 @@ public class SecurityConfig {
                         .requestMatchers("/error/**").permitAll()
                         // Abrimos a Swagger -- Quitar en producción
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        // T26: health e info abiertos, es la base del automation
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info")
                         .permitAll()
-                        // T28: la página de GraphiQL. En prod está deshabilitada en properties
                         .requestMatchers("/graphiql", "/graphiql/**").permitAll()
                         // Recursos estáticos, imágenes y webjars
                         .requestMatchers("/static/**", "/images/**", "/webjars/**").permitAll()
                         // Web Thymeleaf: gestiona su propia sesión (ProductosWebController).
-                        // Sus POST siguen protegidos por el controlador + CSRF (T23)
                         .requestMatchers("/productos/**").permitAll()
                         // Websockets para notificaciones
                         .requestMatchers("/ws/**").permitAll()
@@ -93,7 +87,6 @@ public class SecurityConfig {
                         // Todo lo demás (resto de la API, GraphQL, subidas a storage) exige token.
                         .anyRequest().authenticated())
 
-                // T25: 401/403 en JSON (antes salía un 403 vacío sin cuerpo)
                 .exceptionHandling(handler -> handler
                         .authenticationEntryPoint(this::unauthorized)
                         .accessDeniedHandler(this::forbidden))
@@ -106,18 +99,12 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /**
-     * T25 — responde 401 con ProblemDetail cuando no hay token (o no vale).
-     */
     private void unauthorized(HttpServletRequest request, HttpServletResponse response,
                               AuthenticationException authException) throws IOException {
         writeProblem(response, HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized",
                 "Falta el token de acceso o no es valido");
     }
 
-    /**
-     * T25 — responde 403 con ProblemDetail cuando el usuario está autenticado pero no puede.
-     */
     private void forbidden(HttpServletRequest request, HttpServletResponse response,
                            AccessDeniedException accessDeniedException) throws IOException {
         writeProblem(response, HttpServletResponse.SC_FORBIDDEN, "Forbidden",

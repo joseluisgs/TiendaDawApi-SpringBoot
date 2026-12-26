@@ -12,25 +12,6 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 
-/**
- * Clase base de los tests de integración (tag {@code integration}).
- *
- * Proporciona la arquitectura híbrida en contenedor:
- * - PostgreSQL: Productos, Categorías, Usuarios (JPA)
- * - MongoDB: Pedidos (MongoRepository)
- * - Redis: Cache y sesiones
- *
- * T30 — dos decisiones importantes:
- * <ul>
- *   <li><b>Contenedores como singletons de JVM</b>: se arrancan en un bloque estático y NO se
- *   usan {@code @Testcontainers}/{@code @Container}, porque esa extensión arranca y PARA los
- *   contenedores al final de <b>cada</b> clase. Con 3 clases, los pools de las clases
- *   siguientes apuntaban a contenedores ya muertos (minutos de "connection refused").</li>
- *   <li><b>Perfil {@code test} declarado aquí</b> para que las 3 clases compartan UN SOLO
- *   contexto. El perfil dev traía {@code H2Dialect} y {@code spring.sql.init.mode=always}
- *   (data.sql contra un PostgreSQL recién creado).</li>
- * </ul>
- */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @Tag("integration")
@@ -67,13 +48,11 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
         registry.add("spring.jpa.database-platform", () -> PostgreSQLDialect.class.getName());
 
-        // MongoDB para Pedidos. OJO (D42): Spring Boot 4 movió la conexión a spring.mongodb.*
         // (spring.data.mongodb.uri ya NO se lee para conectar) — de ahí el localhost:27017.
         registry.add("spring.mongodb.uri", () ->
                 "mongodb://" + mongoDb.getHost() + ":" + mongoDb.getMappedPort(27017) + "/tienda_test?directConnection=true");
         registry.add("spring.mongodb.database", () -> "tienda_test");
 
-        // Redis para cache (T30: el prefijo obsoleto era spring.redis.*, el real es spring.data.redis.*)
         registry.add("spring.data.redis.host", redis::getHost);
         registry.add("spring.data.redis.port", redis::getFirstMappedPort);
 

@@ -6,12 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-/**
- * D24b — el UserDetailsService del login lee del ÚNICO repositorio de usuarios.
- * <p>
- * Antes auth tenía su propio {@code AuthUsersRepository} sobre la MISMA tabla
- * {@code USUARIOS} (D55): dos fuentes de verdad para el mismo dato.
- */
 @Service("userDetailsService")
 public class AuthUsersServiceImpl implements AuthUsersService {
 

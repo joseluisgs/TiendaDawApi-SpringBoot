@@ -16,15 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * T30 — este test estaba roto y escondido: era un {@code @DataMongoTest} con perfil
- * {@code test} que apuntaba a un <b>MongoDB local</b> (localhost:27017) y, encima, el
- * slice no configura JPA mientras que la clase principal lleva {@code @EnableJpaAuditing}
- * → {@code JPA metamodel must not be empty}.
- * <p>
- * Ahora hereda de {@link AbstractIntegrationTest}: contexto completo con PostgreSQL,
- * MongoDB y Redis en contenedor, y el tag {@code integration} también heredado.
- */
 public class PedidosMongoIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired

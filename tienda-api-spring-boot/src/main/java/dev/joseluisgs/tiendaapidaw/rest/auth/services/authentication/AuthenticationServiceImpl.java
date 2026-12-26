@@ -18,14 +18,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Set;
 
-/**
- * Implementación de nuestro servicio de autenticación.
- * <p>
- * D24b — aquí solo vive lo auténtico: registro (validando la confirmación de contraseña
- * y forzando el rol USER), inicio de sesión y emisión del JWT. El <b>alta de usuarios</b>
- * se delega en {@link UsersService}, que es quien cifra la contraseña, aplica la regla de
- * unicidad y gestiona la caché (D54, D55, D57): una sola fuente de verdad.
- */
 @Service
 @Slf4j
 public class AuthenticationServiceImpl implements AuthenticationService {

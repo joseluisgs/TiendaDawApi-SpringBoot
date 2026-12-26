@@ -27,10 +27,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * T50 + T52 — el contrato de {@code /v1/estadisticas}: solo ADMIN, en JSON y con
- * los errores traducidos (401/403/404/503 en ProblemDetail, T29).
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 class EstadisticasRestControllerTest {
