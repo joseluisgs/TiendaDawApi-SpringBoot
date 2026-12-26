@@ -357,8 +357,6 @@ class ProductosRestControllerTest {
                                 .content(mapper.writeValueAsString(productoDto)))
                 .andReturn().getResponse();
 
-        // System.out.println(response.getContentAsString());
-
         // Assert
         assertAll(
                 () -> assertEquals(400, response.getStatus()),
@@ -461,8 +459,6 @@ class ProductosRestControllerTest {
                                 // Le paso el body
                                 .content(mapper.writeValueAsString(productoDto)))
                 .andReturn().getResponse();
-
-        System.out.println(response.getContentAsString());
 
         // Assert
         assertAll(

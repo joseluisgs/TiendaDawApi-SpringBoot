@@ -4,16 +4,20 @@ FROM gradle:jdk25-alpine AS build
 # Directorio de trabajo
 WORKDIR /app
 
-# Copia los archivos build.gradle y src de nuestro proyecto
+# Copia los archivos de configuración, el wrapper y el código
+COPY settings.gradle.kts .
 COPY build.gradle.kts .
 COPY gradlew .
 COPY gradle gradle
 COPY src src
 
+# D7: git en Windows no conserva el bit de ejecución, sin esto el build revienta
+RUN chmod +x gradlew
+
 # Compila y construye el proyecto, podemos evitar los test evitando con -x test
 # Para fijar un perfil de compilación, se usa la instrucción
 # RUN ./gradlew build -Dspring.profiles.active=dev
-RUN ./gradlew build
+RUN ./gradlew build --no-daemon
 
 # Etapa de ejecución, un docker especifico, que se etiqueta como run
 # Con una imagen de java, solo neceistamos el jre

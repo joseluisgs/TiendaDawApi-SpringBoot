@@ -133,7 +133,6 @@ class UsersRestControllerTest {
                                 .accept(MediaType.APPLICATION_JSON))
                 .andReturn().getResponse();
 
-        // System.out.println(response.getContentAsString());
         PageResponse<UserResponse> res = mapper.readValue(response.getContentAsString(), new TypeReference<>() {
         });
 

@@ -96,7 +96,6 @@ class CategoriasRestControllerTest {
                                 .accept(MediaType.APPLICATION_JSON))
                 .andReturn().getResponse();
 
-        // System.out.println(response.getContentAsString());
         PageResponse<Categoria> res = mapper.readValue(response.getContentAsString(), new TypeReference<>() {
         });
 
@@ -232,8 +231,6 @@ class CategoriasRestControllerTest {
                                 .content(mapper.writeValueAsString(categoriaDto)))
                 .andReturn().getResponse();
 
-        // System.out.println(response.getContentAsString());
-
         // Assert
         assertAll(
                 () -> assertEquals(400, response.getStatus()),
@@ -257,8 +254,6 @@ class CategoriasRestControllerTest {
                                 // Le paso el body
                                 .content(mapper.writeValueAsString(categoriaDto)))
                 .andReturn().getResponse();
-
-        // System.out.println(response.getContentAsString());
 
         // Assert
         assertAll(
@@ -331,8 +326,6 @@ class CategoriasRestControllerTest {
                                 .content(mapper.writeValueAsString(categoriaDto)))
                 .andReturn().getResponse();
 
-        System.out.println(response.getContentAsString());
-
         // Assert
         assertAll(
                 () -> assertEquals(400, response.getStatus())
@@ -357,8 +350,6 @@ class CategoriasRestControllerTest {
                                 // Le paso el body
                                 .content(mapper.writeValueAsString(categoriaDto)))
                 .andReturn().getResponse();
-
-        // System.out.println(response.getContentAsString());
 
         // Assert
         assertAll(

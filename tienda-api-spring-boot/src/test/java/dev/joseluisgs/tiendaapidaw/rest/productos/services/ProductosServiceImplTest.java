@@ -1,5 +1,7 @@
 package dev.joseluisgs.tiendaapidaw.rest.productos.services;
 
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketConfig;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketHandler;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.models.Categoria;
@@ -23,6 +25,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -120,6 +123,9 @@ private final ProductoResponse productoResponse2 = ProductoResponse.builder()
     private WebSocketConfig webSocketConfig;
     @Mock
     private ProductoNotificationMapper productoNotificationMapper;
+    // D22: el servicio inyecta el ObjectMapper del contexto; aquí se le da uno real
+    @Spy
+    private ObjectMapper mapper = new JsonMapper();
     @InjectMocks
     private ProductosServiceImpl productoService;
     @Captor // Captor de argumentos
@@ -145,7 +151,6 @@ private final ProductoResponse productoResponse2 = ProductoResponse.builder()
 
         // Act
         Page<ProductoResponse> actualPage = productoService.findAll(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), pageable);
-        System.out.println(actualPage.getTotalElements());
         // Assert
         assertAll("findAll",
                 () -> assertNotNull(actualPage),

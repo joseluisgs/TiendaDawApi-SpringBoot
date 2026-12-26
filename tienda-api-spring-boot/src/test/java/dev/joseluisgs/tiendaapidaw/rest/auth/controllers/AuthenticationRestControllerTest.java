@@ -148,8 +148,6 @@ class AuthenticationRestControllerTest {
                                 .content(mapper.writeValueAsString(request)))
                 .andReturn().getResponse();
 
-        System.out.println(response.getContentAsString());
-
         // Assert
         assertAll("signup",
                 () -> assertEquals(400, response.getStatus()),
@@ -229,8 +227,6 @@ class AuthenticationRestControllerTest {
                                 // Le paso el body
                                 .content(mapper.writeValueAsString(request)))
                 .andReturn().getResponse();
-
-        System.out.println(response.getContentAsString());
 
         // Assert
         assertAll("signin",

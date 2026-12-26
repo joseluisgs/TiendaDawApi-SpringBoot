@@ -217,11 +217,9 @@ public class ProductosWebController {
             model.addAttribute("categorias", categorias);
             return "productos/update";
         }
-        log.info("Update POST");
-        System.out.println(id);
-        System.out.println(productoUpdateRequest);
+        log.info("Update POST id={} producto={}", id, productoUpdateRequest);
         var res = productosService.update(id, productoUpdateRequest);
-        System.out.println(res);
+        log.info("Update POST completado: {}", res);
         return "redirect:/productos";
     }
 

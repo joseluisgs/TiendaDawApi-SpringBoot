@@ -1,7 +1,7 @@
 package dev.joseluisgs.tiendaapidaw.rest.productos.services;
 
 import tools.jackson.core.JacksonException;
-import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketConfig;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketHandler;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.models.Categoria;
@@ -52,12 +52,13 @@ public class ProductosServiceImpl implements ProductosService {
     private final StorageService storageService;
 
     private final WebSocketConfig webSocketConfig;
-    private final JsonMapper mapper;
+    // D22: se inyecta el ObjectMapper del contexto en vez de crear uno nuevo con new JsonMapper()
+    private final ObjectMapper mapper;
     private final ProductoNotificationMapper productoNotificationMapper;
     private WebSocketHandler webSocketService;
 
     @Autowired
-    public ProductosServiceImpl(ProductosRepository productosRepository, CategoriasRepository categoriasRepository, ProductoMapper productoMapper, StorageService storageService, WebSocketConfig webSocketConfig, ProductoNotificationMapper productoNotificationMapper) {
+    public ProductosServiceImpl(ProductosRepository productosRepository, CategoriasRepository categoriasRepository, ProductoMapper productoMapper, StorageService storageService, WebSocketConfig webSocketConfig, ProductoNotificationMapper productoNotificationMapper, ObjectMapper mapper) {
         this.productosRepository = productosRepository;
         this.categoriasRepository = categoriasRepository;
         this.productosMapper = productoMapper;
@@ -65,8 +66,7 @@ public class ProductosServiceImpl implements ProductosService {
         this.webSocketConfig = webSocketConfig;
         // Para enviar mensajes a los clientes ws normales
         webSocketService = webSocketConfig.webSocketProductosHandler();
-        // Jackson 3 (Boot 4): JsonMapper ya soporta java.time sin módulos adicionales
-        mapper = new JsonMapper();
+        this.mapper = mapper;
         this.productoNotificationMapper = productoNotificationMapper;
     }
 
