@@ -17,7 +17,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @DataJpaTest
 class CategoriasRepositoryTest {
     //Damos por hecho que funciona bien, ya que es un repositorio de Spring Data JPA
-    private final Categoria categoria = new Categoria(UUID.fromString("b3d4931d-c1c0-468b-a4b6-9814017a7339"), "TEST", LocalDateTime.now(), LocalDateTime.now(), false);
+    // OJO: id = null. Con @GeneratedValue(UUID), un id prefijado hace que Hibernate la trate
+    // como detached ("detached entity passed to persist" / "Row was updated or deleted…"),
+    // porque en el slice @DataJpaTest no existe ninguna fila con ese id. Dejamos que genere el id.
+    private final Categoria categoria = new Categoria(null, "TEST", LocalDateTime.now(), LocalDateTime.now(), false);
 
     @Autowired
     private CategoriasRepository repository;
@@ -26,8 +29,11 @@ class CategoriasRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        // Vamos a salvar una categoria
-        entityManager.merge(categoria);
+        // Vamos a salvar una categoria.
+        // OJO: merge() con un id prefijado sobre una BD vacía lanza OptimisticLockException
+        // (el SELECT no encuentra la fila): usamos persist() para que la instancia pase a ser
+        // gestionada y el id generado se escriba en el propio objeto.
+        entityManager.persist(categoria);
         entityManager.flush();
     }
 
@@ -80,12 +86,14 @@ class CategoriasRepositoryTest {
 
     @Test
     void save() {
-        // Act
-        Categoria categoria = repository.save(new Categoria(UUID.fromString("b3d4931d-c1c0-468b-a4b6-9814017a7339"), "TEST2", LocalDateTime.now(), LocalDateTime.now(), false));
+        // Act: una categoria NUEVA (sin id -> lo genera @GeneratedValue; con id fijo Hibernate
+        // la trataria como detached y fallaria el merge)
+        Categoria categoria = repository.save(new Categoria(null, "TEST2", LocalDateTime.now(), LocalDateTime.now(), false));
 
         // Assert
         assertAll("save",
                 () -> assertNotNull(categoria),
+                () -> assertNotNull(categoria.getId()),
                 () -> assertEquals("TEST2", categoria.getNombre())
         );
     }

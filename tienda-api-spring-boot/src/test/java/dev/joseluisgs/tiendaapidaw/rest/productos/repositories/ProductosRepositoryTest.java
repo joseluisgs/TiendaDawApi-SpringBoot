@@ -56,12 +56,17 @@ class ProductosRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        // Vamos a salvar una categoria
-        entityManager.merge(categoria);
+        // Vamos a salvar una categoria.
+        // persist() en vez de merge(): merge() crea una copia gestionada con un UUID distinto
+        // y deja la instancia original con id null -> los productos referenciaban un
+        // categoria_id inexistente (FK violada). Con persist() la MISMA instancia es gestionada.
+        entityManager.persist(categoria);
+        // Producto usa IDENTITY (el insert se dispara en el propio persist), así que la
+        // categoría tiene que estar ya en la base antes de persistir los productos.
         entityManager.flush();
         // Vamos a salvar dos productos
-        entityManager.merge(producto1);
-        entityManager.merge(producto2);
+        entityManager.persist(producto1);
+        entityManager.persist(producto2);
         entityManager.flush();
     }
 
