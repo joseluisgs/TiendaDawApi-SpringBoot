@@ -8,15 +8,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.Arrays;
 
-/**
- * T24 — CORS con rutas reales y orígenes concretos.
- * <p>
- * Antes: {@code allowedOrigins("*")} sobre rutas que ni existen ({@code /rest/producto/**},
- * {@code /wss/**}). Ahora se declaran las rutas de verdad ({@code /v1/**}, {@code /graphql/**},
- * {@code /ws/**}) y los orígenes vienen de la propiedad {@code cors.allowed-origins}.
- * <p>
- * Si no se define ningún origen no se abre CORS: solo se permite el mismo origen.
- */
 @Configuration
 public class CorsConfig {
 

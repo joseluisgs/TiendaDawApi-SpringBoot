@@ -10,13 +10,6 @@ import dev.joseluisgs.tiendaapidaw.rest.estadisticas.dto.VentasSerieDto;
 
 import java.time.LocalDate;
 
-/**
- * T50 — cálculo de las vistas de estadísticas.
- * <p>
- * Todo se calcula al vuelo sobre los datos existentes: no hay tablas de agregados
- * ni trabajos de fondo, y las cifras nunca se afirman como absolutas (los datos
- * se acumulan entre corridas).
- */
 public interface EstadisticasService {
 
     /** Resumen general: ventas de la ventana + foto del catálogo y de los usuarios. */

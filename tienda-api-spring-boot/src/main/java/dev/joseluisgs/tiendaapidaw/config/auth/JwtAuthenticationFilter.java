@@ -50,7 +50,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // Si tenemos cabecera, la extraemos y comprobamos que sea válida
         jwt = authHeader.substring(7);
-        // Lo primero que debemos ver es que el token es válido (T20: firma + expiración)
         try {
             userName = jwtService.extractUserName(jwt);
         } catch (Exception e) {

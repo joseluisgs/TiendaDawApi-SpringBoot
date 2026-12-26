@@ -18,12 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * T20 — la firma del JWT tiene que verificar, no solo decodificar.
- * <p>
- * Antes se usaba JWT.decode(), que no comprueba ni la firma ni la expiración:
- * bastaba con fabricar un token con cualquier cabecera para pasar por autenticado.
- */
 class JwtServiceImplTest {
 
     private static final String SECRETO = "secreto-de-prueba-para-el-test";

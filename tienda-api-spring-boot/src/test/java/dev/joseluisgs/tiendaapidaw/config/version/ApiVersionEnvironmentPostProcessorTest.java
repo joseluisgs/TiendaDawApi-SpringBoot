@@ -13,10 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * T43 — la normalización de {@code api.version} ocurre en el Environment, antes de que
- * la lean los {@code @RequestMapping} (que solo entienden {@code ${...}}, no SpEL).
- */
 class ApiVersionEnvironmentPostProcessorTest {
 
     private final ApiVersionEnvironmentPostProcessor procesador = new ApiVersionEnvironmentPostProcessor();

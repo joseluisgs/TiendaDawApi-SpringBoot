@@ -22,16 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * T51 + T52 — Cassandra de verdad (TestContainers).
- * <p>
- * Comprueba el esquema creado por {@code CassandraSchemaInitializer} y el
- * round-trip del histórico de precios que lee {@code /v1/estadisticas/precios}.
- * <p>
- * Es una clase aparte de {@code AbstractIntegrationTest} a propósito: solo aquí se
- * paga el arranque de la JVM de Cassandra (~30-60 s), el resto de integración sigue
- * siendo rápido.
- */
 @Testcontainers
 @SpringBootTest
 @Tag("integration")

@@ -53,10 +53,8 @@ public class ProductosServiceImpl implements ProductosService {
     private final StorageService storageService;
 
     private final WebSocketConfig webSocketConfig;
-    // D22: se inyecta el ObjectMapper del contexto en vez de crear uno nuevo con new JsonMapper()
     private final ObjectMapper mapper;
     private final ProductoNotificationMapper productoNotificationMapper;
-    // T49: histórico de precios en Cassandra (si no está, solo avisa por log)
     private final CassandraHistorialService historial;
     private WebSocketHandler webSocketService;
 
@@ -208,7 +206,6 @@ public class ProductosServiceImpl implements ProductosService {
         var productoSaved = productosRepository.save(productosMapper.toProduct(productoCreateRequest, categoria));
         // Enviamos la notificación a los clientes ws
         onChange(Notificacion.Tipo.CREATE, productoSaved);
-        // T49: primer punto de la serie de precios del producto
         historial.registrarPrecio(productoSaved.getId(), productoSaved.getPrecio());
         // Devolvemos el producto guardado
         return productosMapper.toProductResponse(productoSaved);
@@ -243,7 +240,6 @@ public class ProductosServiceImpl implements ProductosService {
         var productoUpdated = productosRepository.save(productosMapper.toProduct(productoUpdateRequest, productoActual, categoria));
         // Enviamos la notificación a los clientes ws
         onChange(Notificacion.Tipo.UPDATE, productoUpdated);
-        // T49: registramos el precio en el histórico (si Cassandra no está, solo log)
         historial.registrarPrecio(productoUpdated.getId(), productoUpdated.getPrecio());
         // Devolvemos el producto actualizado
         return productosMapper.toProductResponse(productoUpdated);

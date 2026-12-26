@@ -43,11 +43,6 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-/**
- * T52 — reglas de negocio de todas las vistas de estadísticas.
- * <p>
- * Los datos se montan a mano para no depender de la base: son agregaciones puras.
- */
 @ExtendWith(MockitoExtension.class)
 class EstadisticasServiceTest {
 

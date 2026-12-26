@@ -144,27 +144,27 @@ docker compose down -v
 start build\reports\jacoco\html\index.html
 ```
 
-- `test` ejecuta los unitarios (**173**) y **excluye** los taggeados `integration`.
+- `test` ejecuta los unitarios (**203**) y **excluye** los taggeados `integration`.
 - `integrationTest` ejecuta los **18** de integración con PostgreSQL, MongoDB y Redis en contenedor.
 
 ### Tests E2E con Automation
 
 ```powershell
 # Modo auto: si la API no está, la arranca él (gradlew bootRun) y la para al final
-node e2e/e2e/automation/test-runner.mjs
+node e2e/automation/test-runner.mjs
 
 # Modo externo: solo la suite, contra una API ya levantada
-$env:BASE_URL="https://localhost:3000"; node e2e/e2e/automation/test-runner.mjs
+$env:BASE_URL="https://localhost:3000"; node e2e/automation/test-runner.mjs
 ```
 
 - Node **18+ nativo**, sin `npm install`.
-- Suite de **55 peticiones**: health, seguridad (401/403), auth, categorías, productos, pedidos, users, storage y GraphQL.
+- Suite de **67 peticiones**: health, seguridad (401/403), auth, categorías, productos, pedidos, users, storage, estadísticas y GraphQL.
 - Si falta MongoDB y hay Docker, levanta **solo** ese servicio y al final lo para **solo si lo ha levantado él**.
 - Sale con **código 0** si todo OK y **1** si algo falla (listo para CI).
 
 ```
 ════════════════════════════════════════
- Total: 55  ·  OK: 55  ·  KO: 0
+ Total: 67  ·  OK: 67  ·  KO: 0
 ════════════════════════════════════════
 ```
 
@@ -267,7 +267,6 @@ $env:BASE_URL="https://localhost:3000"; node e2e/e2e/automation/test-runner.mjs
 
 - **Postman**: [`Tienda API Spring Boot.postman_collection.json`](Tienda%20API%20Spring%20Boot.postman_collection.json) — colección con todas las rutas reales.
 - **GraphQL**: [`graphql.md`](graphql.md) y cliente de ejemplo en [`extras/graphql-client-js`](extras/graphql-client-js).
-- **Testing**: [`tienda-api-spring-boot/TESTING.md`](tienda-api-spring-boot/TESTING.md).
 - **WebSocket**: [`tienda-api-spring-boot/src/main/java/dev/joseluisgs/tiendaapidaw/websockets/README.md`](tienda-api-spring-boot/src/main/java/dev/joseluisgs/tiendaapidaw/websockets/README.md).
 
 ## 🧑 Autor

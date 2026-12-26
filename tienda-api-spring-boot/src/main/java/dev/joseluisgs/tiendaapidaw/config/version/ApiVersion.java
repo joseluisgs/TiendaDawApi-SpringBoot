@@ -3,18 +3,6 @@ package dev.joseluisgs.tiendaapidaw.config.version;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * T43 — única fuente de verdad de la versión de la API (V2 y V5 de la §4).
- * <p>
- * Antes la property {@code api.version} se leía a pelo con {@code @Value} en 9 sitios
- * (5 controladores, seguridad, rate limit, Swagger y WebSocket) sin validar: un valor
- * como {@code api/v1}, {@code V1} o {@code 1} desvía TODA la API y su autorización sin
- * que el arranque fallara.
- * <p>
- * La validación y la normalización son estáticas ({@link #normalizar(String)}) para que
- * las usen también el {@link ApiVersionEnvironmentPostProcessor} (que normaliza la
- * property ANTES de que la lean los {@code @RequestMapping}) y este bean.
- */
 @Component("apiVersion")
 public class ApiVersion {
 

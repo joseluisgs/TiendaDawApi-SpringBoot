@@ -58,7 +58,6 @@ class UsersServiceImplTest {
     private PedidosRepository pedidosRepository;
     @Mock
     private UsersMapper usersMapper;
-    // D54: aquí se prueba que la contraseña sale CIFRADA, así que hace falta uno real
     @Spy
     private PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     @InjectMocks
@@ -261,7 +260,6 @@ class UsersServiceImplTest {
         verify(pedidosRepository, times(1)).existsByIdUsuario(userId);
     }
 
-    // ------------------------------------------------------------------ D54 (D24b)
 
     @Test
     public void testSave_LaPasswordNuncaSeGuardaEnClaro() {
@@ -278,7 +276,6 @@ class UsersServiceImplTest {
         // Act
         usersService.save(conPassword);
 
-        // Assert: D54 - antes solo el signup cifraba; el CRUD guardaba el texto plano
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(usersRepository).save(captor.capture());
         String guardada = captor.getValue().getPassword();

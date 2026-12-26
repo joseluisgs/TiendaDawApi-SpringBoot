@@ -8,6 +8,7 @@ import dev.joseluisgs.tiendaapidaw.rest.users.dto.UserResponse;
 import dev.joseluisgs.tiendaapidaw.rest.users.exceptions.UserNameOrEmailExists;
 import dev.joseluisgs.tiendaapidaw.rest.users.exceptions.UserNotFound;
 import dev.joseluisgs.tiendaapidaw.rest.users.mappers.UsersMapper;
+import dev.joseluisgs.tiendaapidaw.rest.users.models.Role;
 import dev.joseluisgs.tiendaapidaw.rest.users.models.User;
 import dev.joseluisgs.tiendaapidaw.rest.users.repositories.UsersRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @Slf4j
@@ -89,14 +91,18 @@ public class UsersServiceImpl implements UsersService {
     public UserResponse save(UserRequest userRequest) {
         log.info("Guardando usuario: " + userRequest);
         // D24b: la regla de unicidad de username/email vive SOLO aquí (antes la
-        // repetían AuthenticationServiceImpl con otra excepción, D57)
         usersRepository.findByUsernameEqualsIgnoreCaseOrEmailEqualsIgnoreCase(userRequest.getUsername(), userRequest.getEmail())
                 .ifPresent(u -> {
                     throw new UserNameOrEmailExists("Ya existe un usuario con ese username o email");
                 });
         User usuario = usersMapper.toUser(userRequest);
-        // D54: la contraseña NUNCA se guarda en claro (antes solo la cifraba el signup)
         usuario.setPassword(cifrar(userRequest.getPassword(), null));
+        if (usuario.getRoles() == null || usuario.getRoles().isEmpty()) {
+            usuario.setRoles(Set.of(Role.USER));
+        }
+        if (usuario.getIsDeleted() == null) {
+            usuario.setIsDeleted(false);
+        }
         try {
             return usersMapper.toUserResponse(usersRepository.save(usuario));
         } catch (DataIntegrityViolationException ex) {
@@ -106,7 +112,6 @@ public class UsersServiceImpl implements UsersService {
     }
 
     @Override
-    // D47: antes era @CachePut y guardaba un UserResponse en el MISMO cache donde
     // findById guarda un UserInfoResponse → ClassCastException (500) al leerlo después.
     @CacheEvict(key = "#result.id")
     public UserResponse update(Long id, UserRequest userRequest) {
@@ -121,15 +126,20 @@ public class UsersServiceImpl implements UsersService {
                     }
                 });
         User usuario = usersMapper.toUser(userRequest, id);
-        // D54: si no viene contraseña, se conserva la que ya tenía (no se borra ni se guarda en claro)
         usuario.setPassword(cifrar(userRequest.getPassword(), usuarioActual.getPassword()));
+        // Si el usuario venía roto (null), se repara con USER / false
+        if (usuario.getRoles() == null || usuario.getRoles().isEmpty()) {
+            Set<Role> rolesActuales = usuarioActual.getRoles();
+            usuario.setRoles(rolesActuales == null || rolesActuales.isEmpty()
+                    ? Set.of(Role.USER)
+                    : rolesActuales);
+        }
+        if (usuario.getIsDeleted() == null) {
+            usuario.setIsDeleted(Boolean.TRUE.equals(usuarioActual.getIsDeleted()));
+        }
         return usersMapper.toUserResponse(usersRepository.save(usuario));
     }
 
-    /**
-     * D54 — cifra con BCrypt. Si la contraseña no viene (no debería: el DTO la marca
-     * {@code @NotBlank}) se devuelve la actual tal cual.
-     */
     private String cifrar(String password, String actual) {
         if (password == null || password.isBlank()) {
             return actual;

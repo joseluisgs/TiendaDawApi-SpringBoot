@@ -35,13 +35,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * T50 — cálculo de estadísticas al vuelo.
- * <p>
- * Fuentes: pedidos (MongoDB), catálogo y usuarios (PostgreSQL) e histórico de
- * precios (Cassandra). Todo se agrega <b>en memoria</b>: es una herramienta de
- * informe, no un almacén de datos, y evita tablas de agregados y trabajos de fondo.
- */
 @Service
 @Slf4j
 public class EstadisticasServiceImpl implements EstadisticasService {

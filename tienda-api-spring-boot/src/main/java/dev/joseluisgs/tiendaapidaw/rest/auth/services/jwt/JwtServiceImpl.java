@@ -32,14 +32,6 @@ public class JwtServiceImpl implements JwtService {
     @Value("${spring.profiles.active:}")
     private String activeProfiles;
 
-    /**
-     * T21 — el secreto ya no viaja en el repositorio, se pide por variable de entorno (JWT_SECRET).
-     * <ul>
-     *   <li><b>prod</b>: sin JWT_SECRET no se arranca (falla rápido y claro)</li>
-     *   <li><b>dev/test</b>: si no está, se genera un secreto efímero para esa sesión, así que
-     *       no hace falta exportar nada para desarrollar y no queda ningún secreto en git</li>
-     * </ul>
-     */
     @PostConstruct
     void checkSigningKey() {
         if (StringUtils.hasText(jwtSigningKey)) {
@@ -57,16 +49,6 @@ public class JwtServiceImpl implements JwtService {
                 + "Los tokens emitidos no sobreviviran al reinicio.");
     }
 
-    /**
-     * Extrae el nombre de usuario del token
-     * <p>
-     * T20: se verifica la FIRMA (HMAC512) y la expiración antes de leer ningún claim.
-     * Antes se usaba JWT.decode(), que solo decodifica: cualquier token forjado valía.
-     *
-     * @param token token
-     * @return nombre de usuario
-     * @throws com.auth0.jwt.exceptions.JWTVerificationException si la firma no vale o ha expirado
-     */
     @Override
     public String extractUserName(String token) {
         log.debug("Extrayendo el usuario del token (firma y expiración verificadas)");
@@ -85,15 +67,6 @@ public class JwtServiceImpl implements JwtService {
         return generateToken(new HashMap<>(), userDetails);
     }
 
-    /**
-     * Comprueba que el token es válido para ese usuario
-     * <p>
-     * T20: la firma y la expiración las comprueba ya extractClaim() con JWT.require(...).verify()
-     *
-     * @param token       token
-     * @param userDetails Detalles del usuario
-     * @return true si la firma, el usuario y la expiración son correctos
-     */
     @Override
     public boolean isTokenValid(String token, UserDetails userDetails) {
         log.debug("Validando el token para el usuario {}", userDetails.getUsername());

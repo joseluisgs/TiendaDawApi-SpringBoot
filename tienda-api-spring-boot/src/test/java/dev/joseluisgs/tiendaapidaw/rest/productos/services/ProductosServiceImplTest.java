@@ -124,10 +124,8 @@ private final ProductoResponse productoResponse2 = ProductoResponse.builder()
     private WebSocketConfig webSocketConfig;
     @Mock
     private ProductoNotificationMapper productoNotificationMapper;
-    // T49: histórico de precios en Cassandra (mockeado: en unit no hay Cassandra)
     @Mock
     private CassandraHistorialService historial;
-    // D22: el servicio inyecta el ObjectMapper del contexto; aquí se le da uno real
     @Spy
     private ObjectMapper mapper = new JsonMapper();
     @InjectMocks

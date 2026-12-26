@@ -32,7 +32,6 @@ public class Categoria {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Schema(description = "Identificador de la categoría", example = "1234-1234-1234-1234")
-    // T30/D41: sin @Builder.Default en el id. Con @GeneratedValue(UUID) un id ya puesto hace
     // que Spring Data lo trate como separado y llame a merge(), que contra una BD real
     // reventaba con StaleObjectStateException (la fila todavía no existe).
     private UUID id;

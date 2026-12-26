@@ -11,20 +11,6 @@ import org.springframework.stereotype.Component;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 
-/**
- * T48 — esquema de Cassandra al arrancar (keyspace + 3 tablas).
- * <p>
- * En Cassandra no hay migraciones: el esquema se declara con {@code CREATE ... IF NOT EXISTS}
- * y se puede ampliar en caliente. Mismo patrón que los proyectos .NET
- * ({@code CassandraSchemaExtensions}):
- * <ul>
- *   <li>se espera al nodo hasta 60 s (la imagen tarda ~30-60 s en estar lista);</li>
- *   <li>si sigue caído, <b>la API arranca igual</b> en modo degradado (sin histórico);</li>
- *   <li>la sesión temporal NO lleva keyspace, porque el keyspace todavía no existe.</li>
- * </ul>
- * Las escrituras/lecturas de negocio se hacen con la {@code CqlSession} de Spring, que sí
- * lleva el keyspace ({@code spring.cassandra.keyspace-name}).
- */
 @Component
 @Slf4j
 public class CassandraSchemaInitializer implements ApplicationRunner {

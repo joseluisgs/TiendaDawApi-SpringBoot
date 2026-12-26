@@ -2,11 +2,6 @@ package dev.joseluisgs.tiendaapidaw.rest.estadisticas.dto;
 
 import java.util.List;
 
-/**
- * T50 — ranking de clientes por gasto en la ventana.
- *
- * @param clientes filas ordenadas de mayor a menor gasto
- */
 public record ClientesEstadisticasDto(
         List<Fila> clientes
 ) {

@@ -16,16 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * T49 + T50 — acceso a Cassandra (histórico de precios y feed de actividad).
- * <p>
- * La sesión se crea <b>bajo demanda</b> (nunca al arrancar) y con reintentos espaciados,
- * para que la API funcione aunque Cassandra esté caída — mismo criterio de "modo
- * degradado" que los proyectos .NET. Todas las operaciones de escritura tragan el
- * error y solo avisan por log: el catálogo no depende de Cassandra.
- * <p>
- * OJO: las propiedades de conexión son {@code spring.cassandra.*} (D51).
- */
 @Service
 @Slf4j
 public class CassandraHistorialService {
@@ -99,7 +89,6 @@ public class CassandraHistorialService {
         }
     }
 
-    // ------------------------------------------------------------------ escrituras (T49)
 
     /**
      * Registra un punto de precio. Si Cassandra no está, solo se avisa por log:
@@ -136,7 +125,6 @@ public class CassandraHistorialService {
         });
     }
 
-    // ------------------------------------------------------------------ lecturas (T50)
 
     /**
      * Histórico de precios en una ventana, del más reciente al más antiguo.

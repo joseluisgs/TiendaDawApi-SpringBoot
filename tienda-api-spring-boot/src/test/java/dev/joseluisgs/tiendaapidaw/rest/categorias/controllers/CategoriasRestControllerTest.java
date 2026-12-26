@@ -76,7 +76,6 @@ class CategoriasRestControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON))
                 .andReturn().getResponse();
 
-        // T25: sin token ahora responde 401 con ProblemDetail (antes era un 403 vacío)
         assertEquals(401, response.getStatus());
     }
 

@@ -101,7 +101,6 @@ public class AuthenticationServiceImplTest {
     @Test
     public void testSignUp_WhenUsernameOrEmailAlreadyExist_ShouldThrowException() {
         UserSignUpRequest request = signUpRequest("password", "password");
-        // D57: la única excepción de duplicado es UserNameOrEmailExists (409), que la
         // lanza el dominio users; antes auth tenía su propia gemela
         when(usersService.save(any(UserRequest.class)))
                 .thenThrow(new UserNameOrEmailExists("Ya existe un usuario con ese username o email"));

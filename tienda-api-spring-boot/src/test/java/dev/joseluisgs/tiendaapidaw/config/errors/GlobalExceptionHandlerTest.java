@@ -24,14 +24,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * T29 — contrato único de errores: todo sale en {@code application/problem+json} (RFC 9457)
- * con {@code type}, {@code title}, {@code status} y {@code detail}, y la validación de campos
- * añade el mapa {@code errors} (campo → mensaje).
- * <p>
- * Antes: 4 handlers duplicados por controller y el resto de excepciones al formato por defecto
- * de Boot, con estados malos (un duplicado devolvía 404 en vez de 409).
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @WithMockUser(username = "admin", password = "admin", roles = {"ADMIN", "USER"})

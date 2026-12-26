@@ -9,12 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * T27 — límite de intentos de login por IP en ventana deslizante.
- * <p>
- * Se prueba el interceptor directamente para no agotar el contador de la IP compartida
- * (127.0.0.1) que usan el resto de tests de integración.
- */
 class SignInRateLimitInterceptorTest {
 
     private static final String IP = "203.0.113.7";
