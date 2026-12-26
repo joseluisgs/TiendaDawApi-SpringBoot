@@ -1,8 +1,8 @@
 package dev.joseluisgs.tiendaapidaw.rest.categorias.controllers;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.dto.CategoriaRequest;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.exceptions.CategoriaConflict;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.exceptions.CategoriaNotFound;
@@ -13,9 +13,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.data.domain.*;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -42,16 +42,15 @@ class CategoriasRestControllerTest {
 
     private final Categoria categoria1 = new Categoria(UUID.fromString("b3d4931d-c1c0-468b-a4b6-9814017a7339"), "DEPORTES", LocalDateTime.now(), LocalDateTime.now(), false);
     private final Categoria categoria2 = new Categoria(UUID.fromString("b3d4931d-c1c0-468b-a4b6-9814017a7339"), "ELECTRONICA", LocalDateTime.now(), LocalDateTime.now(), false);
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
     @Autowired
     MockMvc mockMvc; // Cliente MVC
-    @MockBean
+    @MockitoBean
     private CategoriasService categoriasService;
 
     @Autowired
     public CategoriasRestControllerTest(CategoriasService categoriasService) {
         this.categoriasService = categoriasService;
-        mapper.registerModule(new JavaTimeModule()); // Necesario para que funcione LocalDateTime
     }
 
     @Test

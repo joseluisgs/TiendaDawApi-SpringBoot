@@ -1,8 +1,8 @@
 package dev.joseluisgs.tiendaapidaw.rest.users.controllers;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.joseluisgs.tiendaapidaw.rest.users.dto.UserInfoResponse;
 import dev.joseluisgs.tiendaapidaw.rest.users.dto.UserRequest;
 import dev.joseluisgs.tiendaapidaw.rest.users.dto.UserResponse;
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.*;
 import org.springframework.http.MediaType;
@@ -76,7 +76,7 @@ class UsersRestControllerTest {
             .build();
 
     private final String myEndpoint = "/v1/users";
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
     @Autowired
     MockMvc mockMvc; // Cliente MVC
 
@@ -87,7 +87,6 @@ class UsersRestControllerTest {
     @Autowired
     public UsersRestControllerTest(UsersService UsersService) {
         this.usersService = UsersService;
-        mapper.registerModule(new JavaTimeModule()); // Necesario para que funcione LocalDateTime
     }
 
     @Test

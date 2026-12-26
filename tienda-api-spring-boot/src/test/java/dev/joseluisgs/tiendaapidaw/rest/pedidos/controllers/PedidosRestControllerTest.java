@@ -1,8 +1,8 @@
 package dev.joseluisgs.tiendaapidaw.rest.pedidos.controllers;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.*;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.models.Cliente;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.models.Direccion;
@@ -15,9 +15,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -43,7 +43,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @WithMockUser(username = "admin", password = "admin", roles = {"ADMIN", "USER"}) // Usuario de prueba (admin, tiene de rol usaurio y admin)
 class PedidosRestControllerTest {
     private final String myEndpoint = "/v1/pedidos";
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
     private final Pedido pedido1 = Pedido.builder()
             .id(new ObjectId("5f9f1a3b9d6b6d2e3c1d6f1a"))
             .idUsuario(1L)
@@ -60,13 +60,12 @@ class PedidosRestControllerTest {
             .build();
     @Autowired
     MockMvc mockMvc; // Cliente MVC
-    @MockBean
+    @MockitoBean
     private PedidosService pedidosService;
 
     @Autowired
     public PedidosRestControllerTest(PedidosService pedidosService) {
         this.pedidosService = pedidosService;
-        mapper.registerModule(new JavaTimeModule()); // Necesario para que funcione LocalDateTime
     }
 
     @Test

@@ -3,7 +3,7 @@ package dev.joseluisgs.tiendaapidaw.storage.controllers;
 import dev.joseluisgs.tiendaapidaw.rest.storage.services.StorageService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpStatus;
@@ -24,7 +24,7 @@ public class StorageControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
-    // @MockBean está obsoleto (y eliminado en Boot 4); usamos @MockitoBean de Spring Framework
+    // Boot 4 eliminó @MockBean; se usa @MockitoBean de Spring Framework
     @MockitoBean
     private StorageService storageService;
 

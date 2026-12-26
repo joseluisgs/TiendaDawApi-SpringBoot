@@ -4,12 +4,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.groups.Default;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import lombok.Builder;
 import lombok.Data;
 import org.hibernate.validator.constraints.Length;
 
 @Data
 @Builder
+// Jackson 3 ya no usa el constructor de paquete que genera @Builder: hacemos visible cualquier
+// constructor (creador implícito) para poder deserializar la petición sin cambiar el estilo del DTO
+@JsonAutoDetect(creatorVisibility = JsonAutoDetect.Visibility.ANY)
 @Schema(description = "Producto a actualizar")
 public class ProductoUpdateRequest {
     // @Length y @NotBlank pertenecen solo al grupo Default: se aplican en POST/PUT pero NO en
