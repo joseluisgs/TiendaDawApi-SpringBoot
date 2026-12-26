@@ -13,7 +13,6 @@ import dev.joseluisgs.tiendaapidaw.rest.users.repositories.UsersRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -80,7 +79,7 @@ public class UsersServiceImpl implements UsersService {
     }
 
     @Override
-    @CachePut(key = "#result.id")
+    @CacheEvict(key = "#result.id")
     public UserResponse save(UserRequest userRequest) {
         log.info("Guardando usuario: " + userRequest);
         // No debe existir otro con el mismo username o email
@@ -92,7 +91,9 @@ public class UsersServiceImpl implements UsersService {
     }
 
     @Override
-    @CachePut(key = "#result.id")
+    // D47: antes era @CachePut y guardaba un UserResponse en el MISMO cache donde
+    // findById guarda un UserInfoResponse → ClassCastException (500) al leerlo después.
+    @CacheEvict(key = "#result.id")
     public UserResponse update(Long id, UserRequest userRequest) {
         log.info("Actualizando usuario: " + userRequest);
         usersRepository.findById(id).orElseThrow(() -> new UserNotFound(id));
