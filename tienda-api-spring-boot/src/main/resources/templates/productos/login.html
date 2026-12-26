@@ -9,7 +9,7 @@
 <body>
 <div class="container">
     <h1>Login</h1>
-    <form action="/productos" method="post">
+    <form th:action="@{/productos}" method="post">
         <div class="form-group">
             <label for="password">Password:</label>
             <input class="form-control" id="password" name="password" required type="password">

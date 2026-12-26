@@ -1,2 +1,15 @@
 # Documentos de trabajo interno (no se commitean)
 GUIA-MEJORA.md
+
+# Secretos y credenciales (T21): nunca al repositorio
+.env
+.env.*
+!.env.example
+# Keystores SSL: no se commitean certificados nuevos.
+# OJO: el de DESARROLLO (tienda-api-spring-boot/src/main/resources/cert/server_keystore.p12)
+# se queda trackeado a proposito, es un certificado autofirmado de pruebas y lo necesita el arranque local.
+*.p12
+*.pfx
+*.keystore
+!**/cert/server_keystore.p12
+

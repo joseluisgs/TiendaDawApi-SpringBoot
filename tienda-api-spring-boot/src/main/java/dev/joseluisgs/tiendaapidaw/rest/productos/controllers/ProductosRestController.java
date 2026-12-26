@@ -142,7 +142,6 @@ public class ProductosRestController {
      * @throws HttpClientErrorException.BadRequest si el producto no es correcto (400)
      */
     @Operation(summary = "Crea un producto", description = "Crea un producto")
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Producto a crear", required = true)
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Producto creado"),
             @ApiResponse(responseCode = "400", description = "Producto no válido"),
@@ -167,7 +166,6 @@ public class ProductosRestController {
     @Parameters({
             @Parameter(name = "id", description = "Identificador del producto", example = "1", required = true)
     })
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Producto a actualizar", required = true)
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Producto actualizado"),
             @ApiResponse(responseCode = "400", description = "Producto no válido"),
@@ -193,7 +191,6 @@ public class ProductosRestController {
     @Parameters({
             @Parameter(name = "id", description = "Identificador del producto", example = "1", required = true)
     })
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Producto a actualizar", required = true)
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Producto actualizado"),
             @ApiResponse(responseCode = "400", description = "Producto no válido"),
