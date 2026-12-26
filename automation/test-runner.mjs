@@ -631,6 +631,108 @@ async function runSuite() {
     assertEq(r.json?.status, 404, "problem.status");
   });
 
+  // ============================ ESTADÍSTICAS (T50) ============================
+  await test("Estadísticas: GET sin token → 401 con ProblemDetail", async () => {
+    const r = await req("GET", "/v1/estadisticas/resumen");
+    assertEq(st(r), 401, "status");
+    assertEq(r.json?.status, 401, "problem.status");
+  });
+
+  await test("Estadísticas: GET rol USER → 403 (cifras de negocio)", async () => {
+    const r = await req("GET", "/v1/estadisticas/resumen", { token: userToken });
+    assertEq(st(r), 403, "status");
+    assertEq(r.json?.status, 403, "problem.status");
+  });
+
+  await test("Estadísticas: resumen admin → 200 con el shape completo", async () => {
+    const r = await req("GET", "/v1/estadisticas/resumen", { token: adminToken });
+    assertEq(st(r), 200, "status");
+    const d = r.json;
+    assert(d.periodo?.dias >= 1, `dias: ${d.periodo?.dias}`);
+    assert(typeof d.ventas?.recaudacion === "number", "ventas.recaudacion");
+    assert(d.ventas?.recaudacion >= 0, "la recaudación nunca es negativa");
+    assert(typeof d.ventas?.ticketMedio === "number", "ventas.ticketMedio");
+    assert(typeof d.productos === "number" && d.productos >= 0, "productos");
+    assert(typeof d.categorias === "number", "categorias");
+    assert(typeof d.usuarios === "number", "usuarios");
+  });
+
+  await test("Estadísticas: serie por día → 200 con periodos y totales coherentes", async () => {
+    const r = await req("GET", "/v1/estadisticas/ventas?agrupar=dia", { token: adminToken });
+    assertEq(st(r), 200, "status");
+    assertEq(r.json?.agrupar, "dia", "agrupar");
+    assert(Array.isArray(r.json?.series) && r.json.series.length >= 1, `series: ${r.json?.series?.length}`);
+    assert(typeof r.json?.totales?.recaudacion === "number", "totales.recaudacion");
+    const suma = r.json.series.reduce((a, p) => a + p.recaudacion, 0);
+    assert(Math.abs(suma - r.json.totales.recaudacion) < 0.01,
+      `la serie (${suma}) debe sumar los totales (${r.json.totales.recaudacion})`);
+  });
+
+  await test("Estadísticas: serie con agrupación inválida → 400", async () => {
+    const r = await req("GET", "/v1/estadisticas/ventas?agrupar=trimestre", { token: adminToken });
+    assertEq(st(r), 400, "status");
+  });
+
+  await test("Estadísticas: productos más vendidos → 200 y ranking ordenado", async () => {
+    const r = await req("GET", "/v1/estadisticas/productos-mas-vendidos?orden=unidades&top=5", { token: adminToken });
+    assertEq(st(r), 200, "status");
+    assertEq(r.json?.orden, "unidades", "orden");
+    assert(Array.isArray(r.json?.productos), "productos es array");
+    for (let i = 1; i < r.json.productos.length; i++) {
+      assert(r.json.productos[i - 1].unidades >= r.json.productos[i].unidades,
+        `el puesto ${i - 1} debe tener más unidades que el ${i}`);
+    }
+  });
+
+  await test("Estadísticas: categorías → 200 con el catálogo completo", async () => {
+    const r = await req("GET", "/v1/estadisticas/categorias", { token: adminToken });
+    assertEq(st(r), 200, "status");
+    assert(Array.isArray(r.json?.categorias), "categorias es array");
+    assert(r.json.categorias.length >= 3, `categorias: ${r.json.categorias.length}`);
+  });
+
+  await test("Estadísticas: inventario → 200 con valor y agotados", async () => {
+    const r = await req("GET", "/v1/estadisticas/inventario?stockMax=5", { token: adminToken });
+    assertEq(st(r), 200, "status");
+    assertEq(r.json?.stockMax, 5, "stockMax");
+    assert(typeof r.json?.valor === "number" && r.json.valor >= 0, "valor");
+    assert(typeof r.json?.agotados === "number", "agotados");
+    assert(typeof r.json?.bajoStock === "number", "bajoStock");
+  });
+
+  await test("Estadísticas: clientes → 200 con ranking", async () => {
+    const r = await req("GET", "/v1/estadisticas/clientes?top=5", { token: adminToken });
+    assertEq(st(r), 200, "status");
+    assert(Array.isArray(r.json?.clientes), "clientes es array");
+    for (let i = 1; i < r.json.clientes.length; i++) {
+      assert(r.json.clientes[i - 1].gasto >= r.json.clientes[i].gasto,
+        `el puesto ${i - 1} debe gastar más que el ${i}`);
+    }
+  });
+
+  await test("Estadísticas: precios sin productoId → 400", async () => {
+    const r = await req("GET", "/v1/estadisticas/precios", { token: adminToken });
+    assertEq(st(r), 400, "status");
+  });
+
+  await test("Estadísticas: precios → 200 (o 503 si Cassandra no está, nunca 500)", async () => {
+    const r = await req("GET", "/v1/estadisticas/precios?productoId=1", { token: adminToken });
+    assertIn(st(r), [200, 503], "status");
+    if (r.status === 200) {
+      assertEq(r.json?.productoId, 1, "productoId");
+      assert(Array.isArray(r.json?.serie), "serie es array");
+      assert(r.json.puntos >= 1, `puntos: ${r.json.puntos}`);
+      assert(r.json.minimo <= r.json.maximo, "minimo <= maximo");
+    } else {
+      log(`   ⚠️ Cassandra no disponible: el histórico responde 503 (modo degradado)`);
+    }
+  });
+
+  await test("Estadísticas: precios de un producto inexistente → 404", async () => {
+    const r = await req("GET", "/v1/estadisticas/precios?productoId=99999999", { token: adminToken });
+    assertEq(st(r), 404, "status");
+  });
+
   // ============================ GRAPHQL ============================
   await test("GraphQL: POST /graphql con token → 200 con __typename", async () => {
     const r = await req("POST", "/graphql", {
