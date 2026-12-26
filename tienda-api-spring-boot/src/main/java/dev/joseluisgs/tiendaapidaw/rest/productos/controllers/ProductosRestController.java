@@ -1,11 +1,13 @@
 package dev.joseluisgs.tiendaapidaw.rest.productos.controllers;
 
+import dev.joseluisgs.tiendaapidaw.config.cassandra.CassandraHistorialService;
 import dev.joseluisgs.tiendaapidaw.rest.productos.dto.PartialUpdate;
 import dev.joseluisgs.tiendaapidaw.rest.productos.dto.ProductoCreateRequest;
 import dev.joseluisgs.tiendaapidaw.rest.productos.dto.ProductoResponse;
 import dev.joseluisgs.tiendaapidaw.rest.productos.dto.ProductoUpdateRequest;
 import dev.joseluisgs.tiendaapidaw.rest.productos.exceptions.ProductoNotFound;
 import dev.joseluisgs.tiendaapidaw.rest.productos.services.ProductosService;
+import dev.joseluisgs.tiendaapidaw.rest.users.repositories.UsersRepository;
 import dev.joseluisgs.tiendaapidaw.utils.pagination.PageResponse;
 import dev.joseluisgs.tiendaapidaw.utils.pagination.PaginationLinksUtils;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,6 +29,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -62,12 +67,18 @@ public class ProductosRestController {
     // Repositorio de productos
     private final ProductosService productosService;
     private final PaginationLinksUtils paginationLinksUtils;
+    // T49: feed de actividad en Cassandra + usuario autenticado para atribuir la vista
+    private final CassandraHistorialService historial;
+    private final UsersRepository usersRepository;
 
 
     @Autowired
-    public ProductosRestController(ProductosService productosService, PaginationLinksUtils paginationLinksUtils) {
+    public ProductosRestController(ProductosService productosService, PaginationLinksUtils paginationLinksUtils,
+                                   CassandraHistorialService historial, UsersRepository usersRepository) {
         this.productosService = productosService;
         this.paginationLinksUtils = paginationLinksUtils;
+        this.historial = historial;
+        this.usersRepository = usersRepository;
     }
 
     /**
@@ -140,7 +151,31 @@ public class ProductosRestController {
     @GetMapping("/{id}")
     public ResponseEntity<ProductoResponse> getProductById(@PathVariable Long id) {
         log.info("Buscando producto por id: " + id);
-        return ResponseEntity.ok(productosService.findById(id));
+        ProductoResponse producto = productosService.findById(id);
+        registrarVista(id, producto);
+        return ResponseEntity.ok(producto);
+    }
+
+    /**
+     * T49 — feed de actividad: quién ha visto qué producto.
+     * <p>
+     * El catálogo es público, así que solo se registra si hay usuario autenticado;
+     * y nunca se rompe la lectura por un fallo de Cassandra.
+     */
+    private void registrarVista(Long id, ProductoResponse producto) {
+        try {
+            Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
+            if (autenticacion == null || !autenticacion.isAuthenticated()
+                    || autenticacion instanceof AnonymousAuthenticationToken) {
+                return;
+            }
+            usersRepository.findByUsername(autenticacion.getName()).ifPresent(usuario ->
+                    historial.registrarVista(usuario.getId(), id,
+                            (producto.getMarca() == null ? "" : producto.getMarca() + " ")
+                                    + (producto.getModelo() == null ? "" : producto.getModelo())));
+        } catch (Exception e) {
+            log.debug("No se pudo registrar la vista del producto {}: {}", id, e.getMessage());
+        }
     }
 
     /**

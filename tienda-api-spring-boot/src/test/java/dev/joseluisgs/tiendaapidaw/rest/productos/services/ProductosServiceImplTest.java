@@ -2,6 +2,7 @@ package dev.joseluisgs.tiendaapidaw.rest.productos.services;
 
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
+import dev.joseluisgs.tiendaapidaw.config.cassandra.CassandraHistorialService;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketConfig;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketHandler;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.models.Categoria;
@@ -123,6 +124,9 @@ private final ProductoResponse productoResponse2 = ProductoResponse.builder()
     private WebSocketConfig webSocketConfig;
     @Mock
     private ProductoNotificationMapper productoNotificationMapper;
+    // T49: histórico de precios en Cassandra (mockeado: en unit no hay Cassandra)
+    @Mock
+    private CassandraHistorialService historial;
     // D22: el servicio inyecta el ObjectMapper del contexto; aquí se le da uno real
     @Spy
     private ObjectMapper mapper = new JsonMapper();

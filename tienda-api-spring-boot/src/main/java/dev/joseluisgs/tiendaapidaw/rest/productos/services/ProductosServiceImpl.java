@@ -2,6 +2,7 @@ package dev.joseluisgs.tiendaapidaw.rest.productos.services;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
+import dev.joseluisgs.tiendaapidaw.config.cassandra.CassandraHistorialService;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketConfig;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketHandler;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.models.Categoria;
@@ -55,10 +56,12 @@ public class ProductosServiceImpl implements ProductosService {
     // D22: se inyecta el ObjectMapper del contexto en vez de crear uno nuevo con new JsonMapper()
     private final ObjectMapper mapper;
     private final ProductoNotificationMapper productoNotificationMapper;
+    // T49: histórico de precios en Cassandra (si no está, solo avisa por log)
+    private final CassandraHistorialService historial;
     private WebSocketHandler webSocketService;
 
     @Autowired
-    public ProductosServiceImpl(ProductosRepository productosRepository, CategoriasRepository categoriasRepository, ProductoMapper productoMapper, StorageService storageService, WebSocketConfig webSocketConfig, ProductoNotificationMapper productoNotificationMapper, ObjectMapper mapper) {
+    public ProductosServiceImpl(ProductosRepository productosRepository, CategoriasRepository categoriasRepository, ProductoMapper productoMapper, StorageService storageService, WebSocketConfig webSocketConfig, ProductoNotificationMapper productoNotificationMapper, ObjectMapper mapper, CassandraHistorialService historial) {
         this.productosRepository = productosRepository;
         this.categoriasRepository = categoriasRepository;
         this.productosMapper = productoMapper;
@@ -68,6 +71,7 @@ public class ProductosServiceImpl implements ProductosService {
         webSocketService = webSocketConfig.webSocketProductosHandler();
         this.mapper = mapper;
         this.productoNotificationMapper = productoNotificationMapper;
+        this.historial = historial;
     }
 
     /**
@@ -204,6 +208,8 @@ public class ProductosServiceImpl implements ProductosService {
         var productoSaved = productosRepository.save(productosMapper.toProduct(productoCreateRequest, categoria));
         // Enviamos la notificación a los clientes ws
         onChange(Notificacion.Tipo.CREATE, productoSaved);
+        // T49: primer punto de la serie de precios del producto
+        historial.registrarPrecio(productoSaved.getId(), productoSaved.getPrecio());
         // Devolvemos el producto guardado
         return productosMapper.toProductResponse(productoSaved);
     }
@@ -237,6 +243,8 @@ public class ProductosServiceImpl implements ProductosService {
         var productoUpdated = productosRepository.save(productosMapper.toProduct(productoUpdateRequest, productoActual, categoria));
         // Enviamos la notificación a los clientes ws
         onChange(Notificacion.Tipo.UPDATE, productoUpdated);
+        // T49: registramos el precio en el histórico (si Cassandra no está, solo log)
+        historial.registrarPrecio(productoUpdated.getId(), productoUpdated.getPrecio());
         // Devolvemos el producto actualizado
         return productosMapper.toProductResponse(productoUpdated);
     }

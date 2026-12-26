@@ -37,6 +37,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-mail")
     // T26: /actuator/health es la base del automation (modo auto y externo)
     implementation("org.springframework.boot:spring-boot-starter-actuator")
+    // Fase 8 (T47): serie histórica de precios y feed de actividad
+    implementation("org.springframework.boot:spring-boot-starter-data-cassandra")
 
     // NOTA: se elimina thymeleaf-extras-springsecurity6: ninguna plantilla usa sec:*
     // y ese artefacto está atado a Spring Security 6 (incompatible con Security 7 de Boot 4).

@@ -69,6 +69,30 @@ services:
     networks:
       - tienda-network
 
+  # Cassandra (Fase 8): serie histórica de precios y feed de actividad
+  cassandra-db:
+    container_name: tienda-db_cassandra
+    image: cassandra:4.1
+    restart: always
+    env_file: .env
+    ports:
+      - ${CASSANDRA_PORT:-9042}:9042
+    environment:
+      # La JVM de Cassandra pide varios GB si no se le pone techo
+      MAX_HEAP_SIZE: ${CASSANDRA_MAX_HEAP:-1G}
+      HEAP_NEWSIZE: ${CASSANDRA_HEAP_NEWSIZE:-256M}
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+    healthcheck:
+      # Tarda ~30-60s en estar lista (es una JVM): por eso el start_period
+      test: ["CMD-SHELL", "cqlsh -e 'describe cluster' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    networks:
+      - tienda-network
+
   # Servicio de la API REST
   tienda-api-rest:
     build:
@@ -77,6 +101,9 @@ services:
     container_name: tienda-api-rest
     restart: always
     env_file: .env
+    environment:
+      # Dentro de la red de compose el host de Cassandra es el servicio, no localhost
+      CASSANDRA_HOSTS: cassandra-db
     ports:
       - ${API_PORT}:3000
     volumes:
@@ -96,6 +123,8 @@ services:
         condition: service_healthy
       redis-db:
         condition: service_healthy
+      cassandra-db:
+        condition: service_healthy
 
 # Volúmenes para persistencia de datos
 volumes:
@@ -103,6 +132,7 @@ volumes:
   postgres-data:
   mongo-data:
   redis-data:
+  cassandra-data:
 
 # Red para conectar los contenedores
 networks:

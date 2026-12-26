@@ -83,3 +83,9 @@ server:
     enabled: false
   error:
     include-message: always
+
+# CASSANDRA (T52): en tests ni se espera ni se reintenta
+cassandra:
+  schema:
+    max-attempts: 1
+    delay-ms: 0
