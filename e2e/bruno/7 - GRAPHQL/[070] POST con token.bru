@@ -1,0 +1,42 @@
+meta {
+  name: POST con token
+  type: http
+  seq: 70
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+      "query": "{ __typename }"
+  }
+}
+
+script:post-response {
+  test("status should be 200", function () {
+      expect(res.getStatus()).to.equal(200);
+  });
+  test("__typename", function () {
+      expect(res.getBody().data.__typename).to.equal("Query");
+  });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  GraphQL autenticado.
+}

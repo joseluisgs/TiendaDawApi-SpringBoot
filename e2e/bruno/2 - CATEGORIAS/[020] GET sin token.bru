@@ -1,0 +1,25 @@
+meta {
+  name: GET sin token
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/v1/categorias
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("sin token -> 401", function () {
+      expect(res.getStatus()).to.equal(401);
+  });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  La listado de categorias exige token.
+}

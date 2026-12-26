@@ -16,7 +16,7 @@ Este proyecto implementa una **estrategia híbrida de testing** que combina:
 - Redis 7 real
 - **18 tests, 0 fallos** (fuera de `test` por el tag `integration`)
 
-### 🌐 Tests E2E (`node automation/test-runner.mjs`)
+### 🌐 Tests E2E (`node e2e/automation/test-runner.mjs`)
 - **55 peticiones** contra la API real (la arranca el propio runner si hace falta)
 - Node nativo, sin npm; modo auto y modo externo (`BASE_URL=`)
 
@@ -71,10 +71,10 @@ src/test/java/dev/joseluisgs/tiendaapidaw/
 ### Suite E2E (API real)
 ```bash
 # La arranca el propio runner si no está levantada
-node ../automation/test-runner.mjs
+node ../e2e/automation/test-runner.mjs
 
 # O contra una API ya levantada
-BASE_URL=https://localhost:3000 node ../automation/test-runner.mjs
+BASE_URL=https://localhost:3000 node ../e2e/automation/test-runner.mjs
 ```
 
 ## 📋 Tests Implementados
@@ -208,7 +208,7 @@ Pendientes para completar la suite:
 |---|---|---|---|
 | Unit + MockMvc | `gradlew test` | **173** | ✅ 0 fallos |
 | Integración (TestContainers) | `gradlew integrationTest` | **18** | ✅ 0 fallos |
-| E2E (API real) | `node ../automation/test-runner.mjs` | **55** | ✅ 0 fallos (exit 0) |
+| E2E (API real) | `node ../e2e/automation/test-runner.mjs` | **55** | ✅ 0 fallos (exit 0) |
 | **Total** | | **246** | ✅ |
 
 **Cobertura (JaCoCo):** umbral actual en `check` → **50% líneas / 30% ramas** (objetivo final 75/70, sube en Fase 5).

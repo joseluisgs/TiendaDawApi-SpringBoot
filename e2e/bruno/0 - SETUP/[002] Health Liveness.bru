@@ -1,0 +1,28 @@
+meta {
+  name: Health Liveness
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/actuator/health/liveness
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("status should be 200", function () {
+      expect(res.getStatus()).to.equal(200);
+  });
+  test("liveness UP", function () {
+      expect(res.getBody().status).to.equal("UP");
+  });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  Liveness: responde aunque alguna dependencia este caida.
+}

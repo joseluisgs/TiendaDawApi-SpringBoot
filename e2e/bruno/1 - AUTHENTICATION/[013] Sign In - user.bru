@@ -1,0 +1,39 @@
+meta {
+  name: Sign In - user
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/v1/auth/signin
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+      "username": "user",
+      "password": "User1"
+  }
+}
+
+script:post-response {
+  test("status should be 200", function () {
+      expect(res.getStatus()).to.equal(200);
+  });
+  if (res.getStatus() === 200) {
+      bru.setVar("userToken", res.getBody().token);
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  Carga el token de usuario.
+}

@@ -1,0 +1,47 @@
+meta {
+  name: POST admin - crear
+  type: http
+  seq: 32
+}
+
+post {
+  url: {{baseUrl}}/v1/productos
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+      "marca": "Bruno",
+      "modelo": "Modelo",
+      "descripcion": "Producto del E2E",
+      "precio": 19.99,
+      "stock": 5,
+      "categoria": "DEPORTES"
+  }
+}
+
+script:post-response {
+  test("status should be 201", function () {
+      expect(res.getStatus()).to.equal(201);
+  });
+  if (res.getStatus() === 201) {
+      bru.setVar("productoId", res.getBody().id);
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  Crea el producto; registra el precio en Cassandra si esta disponible.
+}

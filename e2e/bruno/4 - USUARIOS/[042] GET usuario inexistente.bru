@@ -1,0 +1,32 @@
+meta {
+  name: GET usuario inexistente
+  type: http
+  seq: 42
+}
+
+get {
+  url: {{baseUrl}}/v1/users/99999999
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:post-response {
+  test("status should be 404", function () {
+      expect(res.getStatus()).to.equal(404);
+  });
+  test("problem+json", function () {
+      expect(res.getHeaders()["content-type"]).to.include("problem+json");
+  });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  404 en ProblemDetail (T29).
+}

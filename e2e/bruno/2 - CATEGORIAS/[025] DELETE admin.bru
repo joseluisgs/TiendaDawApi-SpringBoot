@@ -1,0 +1,27 @@
+meta {
+  name: DELETE admin
+  type: http
+  seq: 25
+}
+
+delete {
+  url: {{baseUrl}}/v1/categorias/{{categoriaId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:post-response {
+  test("status should be 204", function () {       expect(res.getStatus()).to.equal(204);   });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  Borrado.
+}

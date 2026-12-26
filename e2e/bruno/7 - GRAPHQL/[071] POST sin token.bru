@@ -1,0 +1,35 @@
+meta {
+  name: POST sin token
+  type: http
+  seq: 71
+}
+
+post {
+  url: {{baseUrl}}/graphql
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+      "query": "{ __typename }"
+  }
+}
+
+script:post-response {
+  test("sin token -> 401", function () {
+      expect(res.getStatus()).to.equal(401);
+  });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  GraphQL cierra sin token (T22).
+}

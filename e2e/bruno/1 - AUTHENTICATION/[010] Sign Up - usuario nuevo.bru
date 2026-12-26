@@ -1,0 +1,43 @@
+meta {
+  name: Sign Up - usuario nuevo
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/v1/auth/signup
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+      "nombre": "Bruno",
+      "apellidos": "E2E",
+      "username": "bruno_e2e",
+      "email": "bruno_e2e@test.com",
+      "password": "Test1234!",
+      "passwordComprobacion": "Test1234!"
+  }
+}
+
+script:post-response {
+  test("status should be 200", function () {
+      expect(res.getStatus()).to.equal(200);
+  });
+  test("devuelve token", function () {
+      expect(res.getBody().token).to.be.a("string");
+  });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  Registro de un usuario nuevo.
+}

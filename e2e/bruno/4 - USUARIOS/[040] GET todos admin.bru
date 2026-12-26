@@ -1,0 +1,27 @@
+meta {
+  name: GET todos admin
+  type: http
+  seq: 40
+}
+
+get {
+  url: {{baseUrl}}/v1/users?page=0&size=5
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+script:post-response {
+  test("status should be 200", function () {       expect(res.getStatus()).to.equal(200);   });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  Listado paginado (ADMIN).
+}
