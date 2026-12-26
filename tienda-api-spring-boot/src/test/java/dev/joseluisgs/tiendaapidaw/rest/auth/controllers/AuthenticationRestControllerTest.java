@@ -6,7 +6,7 @@ import dev.joseluisgs.tiendaapidaw.rest.auth.dto.JwtAuthResponse;
 import dev.joseluisgs.tiendaapidaw.rest.auth.dto.UserSignInRequest;
 import dev.joseluisgs.tiendaapidaw.rest.auth.dto.UserSignUpRequest;
 import dev.joseluisgs.tiendaapidaw.rest.auth.exceptions.AuthSingInInvalid;
-import dev.joseluisgs.tiendaapidaw.rest.auth.exceptions.UserAuthNameOrEmailExisten;
+import dev.joseluisgs.tiendaapidaw.rest.users.exceptions.UserNameOrEmailExists;
 import dev.joseluisgs.tiendaapidaw.rest.auth.exceptions.UserDiferentePasswords;
 import dev.joseluisgs.tiendaapidaw.rest.auth.services.authentication.AuthenticationService;
 import org.junit.jupiter.api.Test;
@@ -116,10 +116,10 @@ class AuthenticationRestControllerTest {
         request.setApellidos("User");
 
         // Mock del servicio
-        when(authenticationService.signUp(any(UserSignUpRequest.class))).thenThrow(new UserAuthNameOrEmailExisten("El usuario con username " + request.getUsername() + " o email " + request.getEmail() + " ya existe"));
+        when(authenticationService.signUp(any(UserSignUpRequest.class))).thenThrow(new UserNameOrEmailExists("El usuario con username " + request.getUsername() + " o email " + request.getEmail() + " ya existe"));
 
         // Llamada al método a probar y verificación de excepción
-        assertThrows(UserAuthNameOrEmailExisten.class, () -> authenticationService.signUp(request));
+        assertThrows(UserNameOrEmailExists.class, () -> authenticationService.signUp(request));
 
         // Verify
         verify(authenticationService, times(1)).signUp(any(UserSignUpRequest.class));

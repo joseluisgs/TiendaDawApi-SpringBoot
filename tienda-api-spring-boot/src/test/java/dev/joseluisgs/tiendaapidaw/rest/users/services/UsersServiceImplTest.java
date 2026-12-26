@@ -11,13 +11,17 @@ import dev.joseluisgs.tiendaapidaw.rest.users.models.User;
 import dev.joseluisgs.tiendaapidaw.rest.users.repositories.UsersRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,8 +29,10 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -52,6 +58,9 @@ class UsersServiceImplTest {
     private PedidosRepository pedidosRepository;
     @Mock
     private UsersMapper usersMapper;
+    // D54: aquí se prueba que la contraseña sale CIFRADA, así que hace falta uno real
+    @Spy
+    private PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     @InjectMocks
     private UsersServiceImpl usersService;
 
@@ -250,5 +259,52 @@ class UsersServiceImplTest {
         // Verify
         verify(usersRepository, times(1)).updateIsDeletedToTrueById(userId);
         verify(pedidosRepository, times(1)).existsByIdUsuario(userId);
+    }
+
+    // ------------------------------------------------------------------ D54 (D24b)
+
+    @Test
+    public void testSave_LaPasswordNuncaSeGuardaEnClaro() {
+        // Arrange
+        UserRequest conPassword = UserRequest.builder()
+                .nombre("Test").apellidos("User").username("nuevo").email("nuevo@test.com")
+                .password("secreto123").build();
+        User aGuardar = new User();
+        when(usersRepository.findByUsernameEqualsIgnoreCaseOrEmailEqualsIgnoreCase(anyString(), anyString()))
+                .thenReturn(Optional.empty());
+        when(usersMapper.toUser(any(UserRequest.class))).thenReturn(aGuardar);
+        when(usersRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        usersService.save(conPassword);
+
+        // Assert: D54 - antes solo el signup cifraba; el CRUD guardaba el texto plano
+        ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+        verify(usersRepository).save(captor.capture());
+        String guardada = captor.getValue().getPassword();
+        assertAll("D54 - contraseña cifrada",
+                () -> assertNotEquals("secreto123", guardada, "no puede guardarse en claro"),
+                () -> assertTrue(passwordEncoder.matches("secreto123", guardada),
+                        "tiene que ser un hash BCrypt válido"));
+    }
+
+    @Test
+    public void testUpdate_SinPasswordConservaElActual() {
+        // Arrange
+        String hashActual = passwordEncoder.encode("la-que-tenia");
+        User actual = User.builder().id(99L).username("test").email("test@test.com")
+                .password(hashActual).build();
+        UserRequest sinPassword = UserRequest.builder().username("test").email("test@test.com").build();
+        when(usersRepository.findById(99L)).thenReturn(Optional.of(actual));
+        when(usersRepository.findByUsernameEqualsIgnoreCaseOrEmailEqualsIgnoreCase(anyString(), anyString()))
+                .thenReturn(Optional.of(actual));
+        when(usersMapper.toUser(any(UserRequest.class), any(Long.class))).thenReturn(actual);
+        when(usersRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        usersService.update(99L, sinPassword);
+
+        // Assert: sin contraseña en la petición no se borra ni se guarda en claro
+        assertEquals(hashActual, actual.getPassword());
     }
 }

@@ -14,9 +14,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,11 +33,15 @@ public class UsersServiceImpl implements UsersService {
     private final UsersRepository usersRepository;
     private final PedidosRepository pedidosRepository;
     private final UsersMapper usersMapper;
+    // D24b: el cifrado de la contraseña vive AQUÍ, en el dominio del usuario
+    private final PasswordEncoder passwordEncoder;
 
-    public UsersServiceImpl(UsersRepository usersRepository, PedidosRepository pedidosRepository, UsersMapper usersMapper) {
+    public UsersServiceImpl(UsersRepository usersRepository, PedidosRepository pedidosRepository,
+                            UsersMapper usersMapper, PasswordEncoder passwordEncoder) {
         this.usersRepository = usersRepository;
         this.pedidosRepository = pedidosRepository;
         this.usersMapper = usersMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -82,12 +88,21 @@ public class UsersServiceImpl implements UsersService {
     @CacheEvict(key = "#result.id")
     public UserResponse save(UserRequest userRequest) {
         log.info("Guardando usuario: " + userRequest);
-        // No debe existir otro con el mismo username o email
+        // D24b: la regla de unicidad de username/email vive SOLO aquí (antes la
+        // repetían AuthenticationServiceImpl con otra excepción, D57)
         usersRepository.findByUsernameEqualsIgnoreCaseOrEmailEqualsIgnoreCase(userRequest.getUsername(), userRequest.getEmail())
                 .ifPresent(u -> {
                     throw new UserNameOrEmailExists("Ya existe un usuario con ese username o email");
                 });
-        return usersMapper.toUserResponse(usersRepository.save(usersMapper.toUser(userRequest)));
+        User usuario = usersMapper.toUser(userRequest);
+        // D54: la contraseña NUNCA se guarda en claro (antes solo la cifraba el signup)
+        usuario.setPassword(cifrar(userRequest.getPassword(), null));
+        try {
+            return usersMapper.toUserResponse(usersRepository.save(usuario));
+        } catch (DataIntegrityViolationException ex) {
+            // Si la restricción única de la BD gana la carrera, mismo error de dominio
+            throw new UserNameOrEmailExists("Ya existe un usuario con ese username o email");
+        }
     }
 
     @Override
@@ -96,7 +111,7 @@ public class UsersServiceImpl implements UsersService {
     @CacheEvict(key = "#result.id")
     public UserResponse update(Long id, UserRequest userRequest) {
         log.info("Actualizando usuario: " + userRequest);
-        usersRepository.findById(id).orElseThrow(() -> new UserNotFound(id));
+        User usuarioActual = usersRepository.findById(id).orElseThrow(() -> new UserNotFound(id));
         // No debe existir otro con el mismo username o email, y si existe soy yo mismo
         usersRepository.findByUsernameEqualsIgnoreCaseOrEmailEqualsIgnoreCase(userRequest.getUsername(), userRequest.getEmail())
                 .ifPresent(u -> {
@@ -105,7 +120,21 @@ public class UsersServiceImpl implements UsersService {
                         throw new UserNameOrEmailExists("Ya existe un usuario con ese username o email");
                     }
                 });
-        return usersMapper.toUserResponse(usersRepository.save(usersMapper.toUser(userRequest, id)));
+        User usuario = usersMapper.toUser(userRequest, id);
+        // D54: si no viene contraseña, se conserva la que ya tenía (no se borra ni se guarda en claro)
+        usuario.setPassword(cifrar(userRequest.getPassword(), usuarioActual.getPassword()));
+        return usersMapper.toUserResponse(usersRepository.save(usuario));
+    }
+
+    /**
+     * D54 — cifra con BCrypt. Si la contraseña no viene (no debería: el DTO la marca
+     * {@code @NotBlank}) se devuelve la actual tal cual.
+     */
+    private String cifrar(String password, String actual) {
+        if (password == null || password.isBlank()) {
+            return actual;
+        }
+        return passwordEncoder.encode(password);
     }
 
     @Override
