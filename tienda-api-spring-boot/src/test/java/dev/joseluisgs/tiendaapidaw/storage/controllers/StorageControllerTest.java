@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -22,10 +22,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @AutoConfigureMockMvc
 public class StorageControllerTest {
 
-    private final String apiVersion = "/v1"; // Asegúrate de que este valor coincide con tu configuración
     @Autowired
     private MockMvc mockMvc;
-    @MockBean
+    // @MockBean está obsoleto (y eliminado en Boot 4); usamos @MockitoBean de Spring Framework
+    @MockitoBean
     private StorageService storageService;
 
     @Test
@@ -38,9 +38,9 @@ public class StorageControllerTest {
         when(storageService.loadAsResource(any())).thenReturn(mockFile.getResource());
 
 
-        // Realizar la solicitud GET al controlador
+        // Realizar la solicitud GET al controlador (el controlador NO está versionado: /storage)
         MockHttpServletResponse response = mockMvc.perform(
-                        get(apiVersion + "/storage/" + mockFile.getName()))
+                        get("/storage/" + mockFile.getName()))
                 .andReturn().getResponse();
 
         // Verificar la respuesta
