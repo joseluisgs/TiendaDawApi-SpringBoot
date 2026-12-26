@@ -1,7 +1,7 @@
 package dev.joseluisgs.tiendaapidaw.config.auth;
 
+import dev.joseluisgs.tiendaapidaw.config.version.ApiVersion;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -35,16 +35,16 @@ public class SecurityConfig {
     // private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final UserDetailsService userService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-
-    @Value("${api.version}")
-    private String apiVersion;
+    // T43: la versión validada y normalizada sale del bean ApiVersion (una sola fuente)
+    private final ApiVersion apiVersion;
 
     @Autowired
-    public SecurityConfig(UserDetailsService userService, JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(UserDetailsService userService, JwtAuthenticationFilter jwtAuthenticationFilter,
+                          ApiVersion apiVersion) {
         this.userService = userService;
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.apiVersion = apiVersion;
     }
-
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -55,9 +55,9 @@ public class SecurityConfig {
                 // T23: CSRF selectivo. La API es stateless con JWT (no aporta nada y rompería
                 // las peticiones), pero la web Thymeleaf sí lo necesita.
                 .csrf(csrf -> csrf.ignoringRequestMatchers(
-                        "/" + apiVersion + "/**",
+                        apiVersion.getPath() + "/**",
                         "/graphql/**",
-                        "/storage/**",
+                        apiVersion.getPath() + "/storage/**",
                         "/ws/**",
                         "/error/**"))
                 // Sesiones
@@ -83,13 +83,13 @@ public class SecurityConfig {
                         // Websockets para notificaciones
                         .requestMatchers("/ws/**").permitAll()
                         // Imágenes del storage: las necesitan el catálogo y la web sin token
-                        .requestMatchers(HttpMethod.GET, "/storage/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, apiVersion.getPath() + "/storage/**").permitAll()
                         // Autenticación de la API: registro y acceso
-                        .requestMatchers("/" + apiVersion + "/auth/**").permitAll()
+                        .requestMatchers(apiVersion.getPath() + "/auth/**").permitAll()
                         // Catálogo público (solo lectura). La escritura es @PreAuthorize ADMIN
                         .requestMatchers(HttpMethod.GET,
-                                "/" + apiVersion + "/productos",
-                                "/" + apiVersion + "/productos/*").permitAll()
+                                apiVersion.getPath() + "/productos",
+                                apiVersion.getPath() + "/productos/*").permitAll()
                         // Todo lo demás (resto de la API, GraphQL, subidas a storage) exige token.
                         .anyRequest().authenticated())
 
