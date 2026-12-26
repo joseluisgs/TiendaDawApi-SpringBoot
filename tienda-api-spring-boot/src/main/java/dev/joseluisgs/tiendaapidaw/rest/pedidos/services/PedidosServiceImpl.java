@@ -4,7 +4,7 @@ import dev.joseluisgs.tiendaapidaw.mail.service.PedidoEmailService;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.PedidoNotFound;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.PedidoNotItems;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.ProductoBadPrice;
-import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.ProductoNotFound;
+import dev.joseluisgs.tiendaapidaw.rest.productos.exceptions.ProductoNotFound;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.ProductoNotStock;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.models.LineaPedido;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.models.Pedido;
