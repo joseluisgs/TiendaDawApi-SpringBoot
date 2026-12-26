@@ -5,8 +5,9 @@ import dev.joseluisgs.tiendaapidaw.rest.productos.models.Producto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.boot.cache.test.autoconfigure.AutoConfigureCache;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 // Vamos a probar el repositorio, pero moqueamos la base de datos JPA
 @DataJpaTest
+@AutoConfigureCache // Boot 4 lo quitó del slice: sin él, @EnableCaching no encuentra CacheManager
 class ProductosRepositoryTest {
     //Damos por hecho que funciona bien, ya que es un repositorio de Spring Data JPA
     private final Categoria categoria = new Categoria(null, "TEST", LocalDateTime.now(), LocalDateTime.now(), false);

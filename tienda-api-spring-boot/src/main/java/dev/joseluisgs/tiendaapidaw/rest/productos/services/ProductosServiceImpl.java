@@ -1,7 +1,7 @@
 package dev.joseluisgs.tiendaapidaw.rest.productos.services;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketConfig;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketHandler;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.models.Categoria;
@@ -52,7 +52,7 @@ public class ProductosServiceImpl implements ProductosService {
     private final StorageService storageService;
 
     private final WebSocketConfig webSocketConfig;
-    private final ObjectMapper mapper;
+    private final JsonMapper mapper;
     private final ProductoNotificationMapper productoNotificationMapper;
     private WebSocketHandler webSocketService;
 
@@ -65,9 +65,9 @@ public class ProductosServiceImpl implements ProductosService {
         this.webSocketConfig = webSocketConfig;
         // Para enviar mensajes a los clientes ws normales
         webSocketService = webSocketConfig.webSocketProductosHandler();
-        mapper = new ObjectMapper();
+        // Jackson 3 (Boot 4): JsonMapper ya soporta java.time sin módulos adicionales
+        mapper = new JsonMapper();
         this.productoNotificationMapper = productoNotificationMapper;
-        // mapper.registerModule(new JavaTimeModule()); // Necesario para que funcione LocalDateTime
     }
 
     /**
@@ -345,7 +345,7 @@ public class ProductosServiceImpl implements ProductosService {
             senderThread.setDaemon(true); // Para que no impida que la aplicación se cierre
             senderThread.start();
             log.info("Hilo de websocket iniciado: {}", data.getId());
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("Error al convertir la notificación a JSON", e);
         }
     }

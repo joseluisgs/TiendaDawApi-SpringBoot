@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
@@ -57,7 +57,14 @@ public class CacheConfig {
                 .serializeKeysWith(RedisSerializationContext.SerializationPair
                         .fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair
-                        .fromSerializer(new GenericJackson2JsonRedisSerializer()));
+                        // Spring Data Redis 4: GenericJackson2JsonRedisSerializer queda
+                        // @Deprecated(forRemoval=true) (estaba ligado a Jackson 2).
+                        // Equivalente en Jackson 3: mismo comportamiento que el antiguo
+                        // constructor sin argumentos (null-values de Spring Cache + default typing)
+                        .fromSerializer(GenericJacksonJsonRedisSerializer.builder()
+                                .enableSpringCacheNullValueSupport()
+                                .enableUnsafeDefaultTyping()
+                                .build()));
 
         // TTL específicos para cada servicio
         Map<String, RedisCacheConfiguration> cacheConfigurations = Map.of(
