@@ -1,5 +1,6 @@
 package dev.joseluisgs.tiendaapidaw.rest.productos.controllers;
 
+import dev.joseluisgs.tiendaapidaw.rest.productos.dto.PartialUpdate;
 import dev.joseluisgs.tiendaapidaw.rest.productos.dto.ProductoCreateRequest;
 import dev.joseluisgs.tiendaapidaw.rest.productos.dto.ProductoResponse;
 import dev.joseluisgs.tiendaapidaw.rest.productos.dto.ProductoUpdateRequest;
@@ -25,6 +26,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.HttpClientErrorException;
@@ -199,7 +201,8 @@ public class ProductosRestController {
     })
     @PatchMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')") // Solo los administradores pueden acceder
-    public ResponseEntity<ProductoResponse> updatePartialProduct(@PathVariable Long id, @Valid @RequestBody ProductoUpdateRequest productoUpdateRequest) {
+    public ResponseEntity<ProductoResponse> updatePartialProduct(@PathVariable Long id,
+            @Validated(PartialUpdate.class) @RequestBody ProductoUpdateRequest productoUpdateRequest) {
         log.info("Actualizando parcialmente producto por id: " + id + " con producto: " + productoUpdateRequest);
         return ResponseEntity.ok(productosService.update(id, productoUpdateRequest));
     }

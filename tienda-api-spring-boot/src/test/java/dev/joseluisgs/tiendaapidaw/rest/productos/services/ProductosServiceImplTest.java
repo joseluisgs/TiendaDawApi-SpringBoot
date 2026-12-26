@@ -471,8 +471,9 @@ private final ProductoResponse productoResponse2 = ProductoResponse.builder()
         // Arrange
         doNothing().when(webSocketHandlerMock).sendMessage(any(String.class));
 
-        // Act
-        productoService.onChange(Notificacion.Tipo.CREATE, any(Producto.class));
+        // Act: any(Producto.class) devuelve null fuera de stubbing/verify y el mapper
+        // de la notificación revienta con NPE -> pasamos un producto real
+        productoService.onChange(Notificacion.Tipo.CREATE, producto1);
     }
 
     @Test

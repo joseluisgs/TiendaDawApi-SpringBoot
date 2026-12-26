@@ -351,7 +351,7 @@ class ProductosRestControllerTest {
                 () -> assertEquals(400, response.getStatus()),
                 () -> assertTrue(response.getContentAsString().contains("El precio no puede ser negativo")),
                 () -> assertTrue(response.getContentAsString().contains("El nombre debe tener al menos 3 caracteres")),
-                () -> assertTrue(response.getContentAsString().contains("El modelo no puede estar vacÃ\u00ADo")),
+                () -> assertTrue(response.getContentAsString().contains("El modelo no puede estar vacío")),
                 () -> assertTrue(response.getContentAsString().contains("El stock no puede ser negativo"))
         );
 
