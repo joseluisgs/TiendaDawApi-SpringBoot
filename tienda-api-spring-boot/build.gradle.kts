@@ -92,25 +92,19 @@ dependencies {
 }
 
 tasks.withType<Test> {
-    useJUnitPlatform()
-
     testLogging {
         events(TestLogEvent.PASSED, TestLogEvent.SKIPPED, TestLogEvent.FAILED)
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
         showStandardStreams = false
     }
+}
 
-    // Separate integration tests
-    if (project.hasProperty("integrationTest")) {
-        filter {
-            includeTestsMatching("*IntegrationTest")
-            includeTestsMatching("*IT")
-        }
-    } else {
-        filter {
-            excludeTestsMatching("*IntegrationTest")
-            excludeTestsMatching("*IT")
-        }
+// T30: los tests de integración se separan por TAG, no por nombre de clase (antes el filtro
+// por nombre se aplicaba también a la task integrationTest y no ejecutaba NADA).
+// `test` y por tanto `check` no los ejecuta: requieren Docker/TestContainers.
+tasks.test {
+    useJUnitPlatform {
+        excludeTags("integration")
     }
 }
 

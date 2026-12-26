@@ -100,7 +100,7 @@ public class UsersServiceImpl implements UsersService {
         usersRepository.findByUsernameEqualsIgnoreCaseOrEmailEqualsIgnoreCase(userRequest.getUsername(), userRequest.getEmail())
                 .ifPresent(u -> {
                     if (!u.getId().equals(id)) {
-                        System.out.println("usuario encontrado: " + u.getId() + " Mi id: " + id);
+                        log.debug("Usuario repetido: id {} distinto del id {}", u.getId(), id);
                         throw new UserNameOrEmailExists("Ya existe un usuario con ese username o email");
                     }
                 });

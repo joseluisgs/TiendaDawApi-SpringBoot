@@ -10,12 +10,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.ActiveProfiles;
 
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 🎯 OBJETIVO: Testear operaciones CRUD de Productos con PostgreSQL real usando TestContainers
@@ -39,7 +41,6 @@ import static org.junit.jupiter.api.Assertions.*;
  * - Búsqueda con UUID inválido
  */
 @DisplayName("🐘 PostgreSQL Integration Tests - Productos")
-@ActiveProfiles("test")
 public class ProductosPostgreSQLIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
@@ -57,7 +58,6 @@ public class ProductosPostgreSQLIntegrationTest extends AbstractIntegrationTest 
         categoriasRepository.deleteAll();
 
         categoria = Categoria.builder()
-                .id(UUID.randomUUID())
                 .nombre("Electrónica")
                 .isDeleted(false)
                 .build();

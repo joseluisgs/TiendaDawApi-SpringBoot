@@ -1,5 +1,6 @@
 package dev.joseluisgs.tiendaapidaw.integration;
 
+import dev.joseluisgs.tiendaapidaw.AbstractIntegrationTest;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.models.Cliente;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.models.Direccion;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.models.Pedido;
@@ -7,16 +8,24 @@ import dev.joseluisgs.tiendaapidaw.rest.pedidos.repositories.PedidosRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.mongodb.test.autoconfigure.DataMongoTest;
-import org.springframework.test.context.ActiveProfiles;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@DataMongoTest
-@ActiveProfiles("test")
-public class PedidosMongoIntegrationTest {
+/**
+ * T30 — este test estaba roto y escondido: era un {@code @DataMongoTest} con perfil
+ * {@code test} que apuntaba a un <b>MongoDB local</b> (localhost:27017) y, encima, el
+ * slice no configura JPA mientras que la clase principal lleva {@code @EnableJpaAuditing}
+ * → {@code JPA metamodel must not be empty}.
+ * <p>
+ * Ahora hereda de {@link AbstractIntegrationTest}: contexto completo con PostgreSQL,
+ * MongoDB y Redis en contenedor, y el tag {@code integration} también heredado.
+ */
+public class PedidosMongoIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
     private PedidosRepository pedidosRepository;

@@ -20,8 +20,15 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 @SpringBootTest
@@ -141,8 +148,6 @@ class AuthenticationRestControllerTest {
                                 .content(mapper.writeValueAsString(request)))
                 .andReturn().getResponse();
 
-        System.out.println(response.getContentAsString());
-
         // Assert
         assertAll("signup",
                 () -> assertEquals(400, response.getStatus()),
@@ -222,8 +227,6 @@ class AuthenticationRestControllerTest {
                                 // Le paso el body
                                 .content(mapper.writeValueAsString(request)))
                 .andReturn().getResponse();
-
-        System.out.println(response.getContentAsString());
 
         // Assert
         assertAll("signin",
