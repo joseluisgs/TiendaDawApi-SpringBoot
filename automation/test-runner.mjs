@@ -104,7 +104,9 @@ function killTree(pid) {
 }
 
 function spawnApi() {
-  const child = spawn("gradlew.bat", ["bootRun", "--console=plain"], {
+  // Windows usa el wrapper .bat; en Linux/macOS (CI) el ./gradlew
+  const gradlew = process.platform === "win32" ? "gradlew.bat" : "./gradlew";
+  const child = spawn(gradlew, ["bootRun", "--console=plain"], {
     cwd: API_DIR,
     env: {
       ...process.env,
