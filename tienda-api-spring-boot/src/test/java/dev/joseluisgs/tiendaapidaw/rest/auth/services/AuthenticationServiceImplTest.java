@@ -4,21 +4,23 @@ import dev.joseluisgs.tiendaapidaw.rest.auth.dto.JwtAuthResponse;
 import dev.joseluisgs.tiendaapidaw.rest.auth.dto.UserSignInRequest;
 import dev.joseluisgs.tiendaapidaw.rest.auth.dto.UserSignUpRequest;
 import dev.joseluisgs.tiendaapidaw.rest.auth.exceptions.AuthSingInInvalid;
-import dev.joseluisgs.tiendaapidaw.rest.auth.exceptions.UserAuthNameOrEmailExisten;
 import dev.joseluisgs.tiendaapidaw.rest.auth.exceptions.UserDiferentePasswords;
-import dev.joseluisgs.tiendaapidaw.rest.auth.repositories.AuthUsersRepository;
 import dev.joseluisgs.tiendaapidaw.rest.auth.services.authentication.AuthenticationServiceImpl;
 import dev.joseluisgs.tiendaapidaw.rest.auth.services.jwt.JwtService;
+import dev.joseluisgs.tiendaapidaw.rest.users.dto.UserRequest;
+import dev.joseluisgs.tiendaapidaw.rest.users.exceptions.UserNameOrEmailExists;
+import dev.joseluisgs.tiendaapidaw.rest.users.models.Role;
 import dev.joseluisgs.tiendaapidaw.rest.users.models.User;
+import dev.joseluisgs.tiendaapidaw.rest.users.repositories.UsersRepository;
+import dev.joseluisgs.tiendaapidaw.rest.users.services.UsersService;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.dao.DataIntegrityViolationException;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
@@ -26,20 +28,24 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * D24b — el registro delega en {@code UsersService} (cifrado, unicidad y caché viven
+ * ahí); la autenticación solo valida la confirmación, fija el rol y emite el JWT.
+ */
 @ExtendWith(MockitoExtension.class)
 public class AuthenticationServiceImplTest {
 
     @Mock
-    private AuthUsersRepository authUsersRepository;
+    private UsersService usersService;
 
     @Mock
-    private PasswordEncoder passwordEncoder;
+    private UsersRepository usersRepository;
 
     @Mock
     private JwtService jwtService;
@@ -50,109 +56,89 @@ public class AuthenticationServiceImplTest {
     @InjectMocks
     private AuthenticationServiceImpl authenticationService;
 
-    @Test
-    public void testSignUp_WhenPasswordsMatch_ShouldReturnToken() {
-        // Datos de prueba
+    private UserSignUpRequest signUpRequest(String password, String comprobacion) {
         UserSignUpRequest request = new UserSignUpRequest();
         request.setUsername("testuser");
-        request.setPassword("password");
-        request.setPasswordComprobacion("password");
+        request.setPassword(password);
+        request.setPasswordComprobacion(comprobacion);
         request.setEmail("test@example.com");
         request.setNombre("Test");
         request.setApellidos("User");
+        return request;
+    }
 
-        // Mock del repositorio de usuarios
+    @Test
+    public void testSignUp_WhenPasswordsMatch_ShouldReturnToken() {
+        UserSignUpRequest request = signUpRequest("password", "password");
         User userStored = new User();
-        when(authUsersRepository.save(any(User.class))).thenReturn(userStored);
+        when(usersRepository.findByUsername("testuser")).thenReturn(Optional.of(userStored));
+        when(jwtService.generateToken(userStored)).thenReturn("test_token");
 
-        // Mock del servicio JWT
-        String token = "test_token";
-        when(jwtService.generateToken(userStored)).thenReturn(token);
-
-        // Llamada al método a probar
         JwtAuthResponse response = authenticationService.signUp(request);
 
-        // Verificaciones
+        // Capturamos lo que se delega en el dominio users
+        ArgumentCaptor<UserRequest> captor = ArgumentCaptor.forClass(UserRequest.class);
+        verify(usersService, times(1)).save(captor.capture());
+
         assertAll("Sign Up",
                 () -> assertNotNull(response),
-                () -> assertEquals(token, response.getToken()),
-                () -> verify(authUsersRepository, times(1)).save(any(User.class)),
-                () -> verify(jwtService, times(1)).generateToken(userStored)
+                () -> assertEquals("test_token", response.getToken()),
+                () -> verify(jwtService, times(1)).generateToken(userStored),
+                // El registro decide el rol: siempre USER
+                () -> assertTrue(captor.getValue().getRoles().contains(Role.USER),
+                        "el registro tiene que dar rol USER"),
+                () -> assertEquals("testuser", captor.getValue().getUsername())
         );
     }
 
     @Test
     public void testSignUp_WhenPasswordsDoNotMatch_ShouldThrowException() {
-        // Datos de prueba
-        UserSignUpRequest request = new UserSignUpRequest();
-        request.setUsername("testuser");
-        request.setPassword("password1");
-        request.setPasswordComprobacion("password2");
-        request.setEmail("test@example.com");
-        request.setNombre("Test");
-        request.setApellidos("User");
+        UserSignUpRequest request = signUpRequest("password1", "password2");
 
-        // Llamada al método a probar y verificación de excepción
         assertThrows(UserDiferentePasswords.class, () -> authenticationService.signUp(request));
     }
 
     @Test
     public void testSignUp_WhenUsernameOrEmailAlreadyExist_ShouldThrowException() {
-        // Datos de prueba
-        UserSignUpRequest request = new UserSignUpRequest();
-        request.setUsername("testuser");
-        request.setPassword("password");
-        request.setPasswordComprobacion("password");
-        request.setEmail("test@example.com");
-        request.setNombre("Test");
-        request.setApellidos("User");
+        UserSignUpRequest request = signUpRequest("password", "password");
+        // D57: la única excepción de duplicado es UserNameOrEmailExists (409), que la
+        // lanza el dominio users; antes auth tenía su propia gemela
+        when(usersService.save(any(UserRequest.class)))
+                .thenThrow(new UserNameOrEmailExists("Ya existe un usuario con ese username o email"));
 
-        // Mock del repositorio de usuarios
-        when(authUsersRepository.save(any(User.class))).thenThrow(DataIntegrityViolationException.class);
-
-        // Llamada al método a probar y verificación de excepción
-        assertThrows(UserAuthNameOrEmailExisten.class, () -> authenticationService.signUp(request));
+        assertThrows(UserNameOrEmailExists.class, () -> authenticationService.signUp(request));
     }
 
     @Test
     public void testSignIn_WhenValidCredentials_ShouldReturnToken() {
-        // Datos de prueba
         UserSignInRequest request = new UserSignInRequest();
         request.setUsername("testuser");
         request.setPassword("password");
 
-        // Mock del repositorio de usuarios
         User user = new User();
-        when(authUsersRepository.findByUsername(request.getUsername())).thenReturn(Optional.of(user));
+        when(usersRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
+        when(jwtService.generateToken(user)).thenReturn("test_token");
 
-        // Mock del servicio JWT
-        String token = "test_token";
-        when(jwtService.generateToken(user)).thenReturn(token);
-
-        // Llamada al método a probar
         JwtAuthResponse response = authenticationService.signIn(request);
 
-        // Verificaciones
         assertAll("Sign In",
                 () -> assertNotNull(response),
-                () -> assertEquals(token, response.getToken()),
-                () -> verify(authenticationManager, times(1)).authenticate(any(UsernamePasswordAuthenticationToken.class)),
-                () -> verify(authUsersRepository, times(1)).findByUsername(request.getUsername()),
+                () -> assertEquals("test_token", response.getToken()),
+                () -> verify(authenticationManager, times(1))
+                        .authenticate(any(UsernamePasswordAuthenticationToken.class)),
+                () -> verify(usersRepository, times(1)).findByUsername("testuser"),
                 () -> verify(jwtService, times(1)).generateToken(user)
         );
     }
 
     @Test
     public void testSignIn_WhenInvalidCredentials_ShouldThrowException() {
-        // Datos de prueba
         UserSignInRequest request = new UserSignInRequest();
         request.setUsername("testuser");
         request.setPassword("password");
 
-        // Mock del repositorio de usuarios
-        when(authUsersRepository.findByUsername(request.getUsername())).thenReturn(Optional.empty());
+        when(usersRepository.findByUsername("testuser")).thenReturn(Optional.empty());
 
-        // Llamada al método a probar y verificación de excepción
         assertThrows(AuthSingInInvalid.class, () -> authenticationService.signIn(request));
     }
 }
