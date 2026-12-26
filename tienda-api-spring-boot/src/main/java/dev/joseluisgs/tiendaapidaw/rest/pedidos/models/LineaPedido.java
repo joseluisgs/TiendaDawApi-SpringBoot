@@ -1,7 +1,12 @@
 package dev.joseluisgs.tiendaapidaw.rest.pedidos.models;
 
 import jakarta.validation.constraints.Min;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.Value;
 
 @Data
 @AllArgsConstructor
