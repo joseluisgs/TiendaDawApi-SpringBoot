@@ -3,7 +3,7 @@
 [![Java](https://img.shields.io/badge/Java-25-orange)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.1-brightgreen)](https://spring.io/projects/spring-boot)
 [![Gradle](https://img.shields.io/badge/Gradle-9.9.4-blue)](https://gradle.org/)
-[![Tests](https://img.shields.io/badge/tests-191%20%2B%2055%20E2E-brightgreen)](#-estrategia-de-testing)
+[![Tests](https://img.shields.io/badge/tests-203%20unit%20%C2%B7%2022%20int%20%C2%B7%2067%20E2E-brightgreen)](#-estrategia-de-testing)
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey)](https://joseluisgs.dev/docs/license/)
 
 ![](images/banner.jpg)
@@ -11,7 +11,7 @@
 ## 📝 Descripción
 
 API REST + página web de una **tienda de productos**, hecha como muestra de lo visto en clase siguiendo el
-[repositorio del tema](https://github.com/joseluisgs?tab=repositories&q=DesarrolloWebEntornosServidor-02&type=&language=&sort=).
+[repositorio del tema](https://github.com/joseluisgs/DesarrolloWebEntornosServidor-05-2026-2027).
 
 - Hay **productos** con sus atributos, y todos pertenecen a una **categoría**.
 - Hay **usuarios** en el sistema, con rol `USER` o `ADMIN`.
@@ -25,6 +25,7 @@ con su propio login por sesión.
 
 - [📝 Descripción](#-descripción)
 - [✨ Características](#-características)
+- [🏗 Arquitectura](#-arquitectura)
 - [🛠 Tecnologías](#-tecnologías)
 - [🚀 Inicio Rápido](#-inicio-rápido)
   - [Desarrollo Local](#desarrollo-local)
@@ -53,6 +54,113 @@ con su propio login por sesión.
 - **Documentación Swagger** de toda la API versionada.
 - **Perfiles**: `dev` (H2 + caché en memoria, sin dependencias externas) y `prod` (PostgreSQL + MongoDB + Redis + SSL).
 - **Despliegue en contenedores**: Dockerfile multietapa y compose con healthchecks.
+
+## 🏗 Arquitectura
+
+El proyecto se organiza por paquetes con el **dominio en el centro** y el cruce transversal (seguridad, errores, caché, CORS...) confiado a la capa de configuración. Todo lo expuesto va bajo `/v1` y los errores salen siempre en el mismo formato.
+
+| Principio | Implementación |
+|---|---|
+| **API versionada** | Todo bajo `/v1`, controlado por `ApiVersion` en tiempo de arranque |
+| **Errores uniformes** | `GlobalExceptionHandler` → ProblemDetail (RFC 9457) en toda la API |
+| **Seguridad** | JWT verificado en filtro, roles `USER`/`ADMIN`, rate limit en login y CSRF solo en la web |
+| **Multi-base de datos** | PostgreSQL/H2 (maestros), MongoDB (pedidos embebidos), Redis (caché), Cassandra (serie histórica) |
+| **Caché por perfiles** | Redis con TTL por servicio en `prod`; caché en memoria en `dev` |
+| **Secretos fuera del código** | Variables de entorno; en `prod` son obligatorios y la app no arranca sin ellas |
+
+```mermaid
+graph TB
+    subgraph EXT["🌐 Puntos de entrada"]
+        REST["REST API<br/>/v1/**"]
+        GQL["GraphQL<br/>/graphql"]
+        WS["WebSocket<br/>/ws/v1/productos"]
+        WEB["Web Thymeleaf<br/>login por sesión"]
+        SMTP["Mail SMTP<br/>avisos de pedidos"]
+        ACT["Actuator<br/>health · info"]
+    end
+
+    subgraph CFG["⚙️ Configuración y seguridad (config/)"]
+        SEC["SecurityConfig<br/>JWT · roles · CSRF en web"]
+        FILT["JwtAuthenticationFilter"]
+        RL["Rate limit en login"]
+        ERR["GlobalExceptionHandler<br/>ProblemDetail"]
+        VER["ApiVersion<br/>/v1"]
+        CORS["CORS"]
+    end
+
+    subgraph APP["📦 Dominio (rest/ · graphql/ · web/)"]
+        SVC["Services<br/>auth · users · categorías<br/>productos · pedidos · estadísticas"]
+        DOM["Models<br/>entidades JPA y documentos Mongo"]
+        EXC["Exceptions<br/>NotFound · Conflict · Forbidden"]
+        GQLC["Controladores GraphQL"]
+        WSC["WebSocketHandler<br/>notificaciones"]
+    end
+
+    subgraph INFRA["🔌 Infraestructura (config/ · utils/)"]
+        JPA["JPA / Hibernate"]
+        MONGO_D["Driver MongoDB"]
+        CACHE["Caché<br/>Redis en prod · memoria en dev"]
+        CASS["Cassandra<br/>serie histórica"]
+        FS["FileStorage<br/>imágenes"]
+    end
+
+    subgraph DATA["💾 Almacenes"]
+        PG[("PostgreSQL / H2<br/>Users · Roles ·<br/>Categorías · Productos")]
+        MDB[("MongoDB<br/>Pedidos con líneas<br/>y cliente embebidos")]
+        RED[("Redis<br/>caché de lectura")]
+        CDB[("Cassandra<br/>precios por hora")]
+        DISK[("Filesystem<br/>/uploads")]
+    end
+
+    REST --> SEC
+    GQL --> SEC
+    WS --> SEC
+    WEB --> SEC
+    SMTP --> SEC
+    ACT --> SEC
+
+    SEC --> FILT
+    SEC --> RL
+    SEC --> CORS
+    SEC --> ERR
+    SEC --> VER
+
+    FILT --> SVC
+    SVC --> EXC
+    SVC --> DOM
+    GQLC --> SVC
+    WSC --> SVC
+    WEB --> SVC
+
+    SVC --> JPA
+    SVC --> MONGO_D
+    SVC --> CACHE
+    SVC --> CASS
+    SVC --> FS
+
+    JPA --> PG
+    MONGO_D --> MDB
+    CACHE --> RED
+    CASS --> CDB
+    FS --> DISK
+
+    style REST fill:#3498db,color:#fff
+    style GQL fill:#e74c3c,color:#fff
+    style WS fill:#9b59b6,color:#fff
+    style WEB fill:#16a085,color:#fff
+    style SMTP fill:#8e44ad,color:#fff
+    style ACT fill:#7f8c8d,color:#fff
+    style SEC fill:#2980b9,color:#fff
+    style ERR fill:#c0392b,color:#fff
+    style SVC fill:#27ae60,color:#fff
+    style DOM fill:#f39c12,color:#000
+    style EXC fill:#e67e22,color:#fff
+    style PG fill:#3366cc,color:#fff
+    style MDB fill:#47a248,color:#fff
+    style RED fill:#dc382d,color:#fff
+    style CDB fill:#2c3e50,color:#fff
+    style FS fill:#95a5a6,color:#fff
+```
 
 ## 🛠 Tecnologías
 
@@ -145,7 +253,7 @@ start build\reports\jacoco\html\index.html
 ```
 
 - `test` ejecuta los unitarios (**203**) y **excluye** los taggeados `integration`.
-- `integrationTest` ejecuta los **18** de integración con PostgreSQL, MongoDB y Redis en contenedor.
+- `integrationTest` ejecuta los **22** de integración con PostgreSQL, MongoDB y Redis en contenedor.
 
 ### Tests E2E con Automation
 
