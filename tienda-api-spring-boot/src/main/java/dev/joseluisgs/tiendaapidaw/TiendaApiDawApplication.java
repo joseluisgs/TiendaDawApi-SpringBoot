@@ -30,7 +30,7 @@ public class TiendaApiDawApplication implements CommandLineRunner {
         // Aquí podemos ejecutar código al arrancar la aplicación
         // Este mensaje simplemente es para que lo veas en la consola,
         // no es necesario hacer este método si no lo vas a usar
-        System.out.println("✅ Servidor escuchando en puerto: " + port + " y perfil: " + perfil + " 🚀");
+        log.info("Servidor escuchando en puerto: {} y perfil: {} 🚀", port, perfil);
     }
 
 

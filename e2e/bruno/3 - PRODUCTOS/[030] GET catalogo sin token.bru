@@ -1,0 +1,23 @@
+meta {
+  name: GET catalogo sin token
+  type: http
+  seq: 30
+}
+
+get {
+  url: {{baseUrl}}/v1/productos
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("status should be 200", function () {       expect(res.getStatus()).to.equal(200);   });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  El catalogo es publico.
+}

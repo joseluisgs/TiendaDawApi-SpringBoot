@@ -1,0 +1,47 @@
+meta {
+  name: POST precio negativo
+  type: http
+  seq: 33
+}
+
+post {
+  url: {{baseUrl}}/v1/productos
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+      "marca": "Bruno",
+      "modelo": "Modelo",
+      "descripcion": "Descripcion",
+      "precio": -5,
+      "stock": 1,
+      "categoria": "DEPORTES"
+  }
+}
+
+script:post-response {
+  test("status should be 400", function () {
+      expect(res.getStatus()).to.equal(400);
+  });
+  test("lleva errors", function () {
+      expect(res.getBody().errors).to.exist;
+  });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  Validacion de Bean Validation en formato problem+json con errors.
+}

@@ -1,27 +1,34 @@
 package dev.joseluisgs.tiendaapidaw.rest.auth.controllers;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.joseluisgs.tiendaapidaw.rest.auth.dto.JwtAuthResponse;
 import dev.joseluisgs.tiendaapidaw.rest.auth.dto.UserSignInRequest;
 import dev.joseluisgs.tiendaapidaw.rest.auth.dto.UserSignUpRequest;
 import dev.joseluisgs.tiendaapidaw.rest.auth.exceptions.AuthSingInInvalid;
-import dev.joseluisgs.tiendaapidaw.rest.auth.exceptions.UserAuthNameOrEmailExisten;
+import dev.joseluisgs.tiendaapidaw.rest.users.exceptions.UserNameOrEmailExists;
 import dev.joseluisgs.tiendaapidaw.rest.auth.exceptions.UserDiferentePasswords;
 import dev.joseluisgs.tiendaapidaw.rest.auth.services.authentication.AuthenticationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 @SpringBootTest
@@ -29,7 +36,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @ExtendWith(MockitoExtension.class) // Extensión de Mockito para usarlo
 class AuthenticationRestControllerTest {
     private final String myEndpoint = "/v1/auth";
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
     @Autowired
     MockMvc mockMvc; // Cliente MVC
     @MockitoBean
@@ -39,7 +46,6 @@ class AuthenticationRestControllerTest {
     @Autowired
     public AuthenticationRestControllerTest(AuthenticationService authenticationService) {
         this.authenticationService = authenticationService;
-        mapper.registerModule(new JavaTimeModule()); // Necesario para que funcione LocalDateTime
     }
 
 
@@ -110,10 +116,10 @@ class AuthenticationRestControllerTest {
         request.setApellidos("User");
 
         // Mock del servicio
-        when(authenticationService.signUp(any(UserSignUpRequest.class))).thenThrow(new UserAuthNameOrEmailExisten("El usuario con username " + request.getUsername() + " o email " + request.getEmail() + " ya existe"));
+        when(authenticationService.signUp(any(UserSignUpRequest.class))).thenThrow(new UserNameOrEmailExists("El usuario con username " + request.getUsername() + " o email " + request.getEmail() + " ya existe"));
 
         // Llamada al método a probar y verificación de excepción
-        assertThrows(UserAuthNameOrEmailExisten.class, () -> authenticationService.signUp(request));
+        assertThrows(UserNameOrEmailExists.class, () -> authenticationService.signUp(request));
 
         // Verify
         verify(authenticationService, times(1)).signUp(any(UserSignUpRequest.class));
@@ -141,8 +147,6 @@ class AuthenticationRestControllerTest {
                                 // Le paso el body
                                 .content(mapper.writeValueAsString(request)))
                 .andReturn().getResponse();
-
-        System.out.println(response.getContentAsString());
 
         // Assert
         assertAll("signup",
@@ -223,8 +227,6 @@ class AuthenticationRestControllerTest {
                                 // Le paso el body
                                 .content(mapper.writeValueAsString(request)))
                 .andReturn().getResponse();
-
-        System.out.println(response.getContentAsString());
 
         // Assert
         assertAll("signin",

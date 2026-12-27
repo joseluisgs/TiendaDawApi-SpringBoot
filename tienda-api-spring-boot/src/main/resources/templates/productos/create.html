@@ -12,7 +12,7 @@
     <div th:replace="~{productos/header.html :: header}"></div>
 
     <h1>Crear Producto</h1>
-    <form action="/productos/create" method="post" th:object="${producto}">
+    <form action="/productos/create" method="post" th:action="@{/productos/create}" th:object="${producto}">
         <div class="form-group">
             <label for="marca">Marca:</label>
             <input class="form-control" id="marca" name="marca" th:field="*{marca}" type="text">

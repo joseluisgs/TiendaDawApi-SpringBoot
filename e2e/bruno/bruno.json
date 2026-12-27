@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Tienda API Spring Boot",
+  "type": "collection",
+  "ignore": [ "node_modules", ".git" ]
+}

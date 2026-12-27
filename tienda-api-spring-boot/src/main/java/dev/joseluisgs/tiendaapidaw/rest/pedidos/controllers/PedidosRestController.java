@@ -1,6 +1,10 @@
 package dev.joseluisgs.tiendaapidaw.rest.pedidos.controllers;
 
-import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.*;
+import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.PedidoNotFound;
+import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.PedidoNotItems;
+import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.ProductoBadPrice;
+import dev.joseluisgs.tiendaapidaw.rest.productos.exceptions.ProductoNotFound;
+import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.ProductoNotStock;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.models.Pedido;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.services.PedidosService;
 import dev.joseluisgs.tiendaapidaw.utils.pagination.PageResponse;
@@ -17,7 +21,15 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -55,7 +67,7 @@ public class PedidosRestController {
     ) {
         log.info("Obteniendo todos los pedidos");
         Sort sort = direction.equalsIgnoreCase(Sort.Direction.ASC.name()) ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(request.getRequestURL().toString());
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(request.getRequestURL().toString());
         Page<Pedido> pageResult = pedidosService.findAll(PageRequest.of(page, size, sort));
         return ResponseEntity.ok()
                 .header("link", paginationLinksUtils.createLinkHeader(pageResult, uriBuilder))

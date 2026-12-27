@@ -1,7 +1,13 @@
 package dev.joseluisgs.tiendaapidaw.rest.categorias.models;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,8 +32,9 @@ public class Categoria {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Schema(description = "Identificador de la categoría", example = "1234-1234-1234-1234")
-    @Builder.Default
-    private UUID id = UUID.randomUUID();
+    // que Spring Data lo trate como separado y llame a merge(), que contra una BD real
+    // reventaba con StaleObjectStateException (la fila todavía no existe).
+    private UUID id;
 
     @Column(unique = true, nullable = false)
     @Length(min = 3, message = "La categoría debe tener al menos 3 caracteres")

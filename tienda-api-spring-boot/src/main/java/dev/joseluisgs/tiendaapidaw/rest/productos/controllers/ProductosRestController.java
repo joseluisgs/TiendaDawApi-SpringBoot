@@ -1,10 +1,13 @@
 package dev.joseluisgs.tiendaapidaw.rest.productos.controllers;
 
+import dev.joseluisgs.tiendaapidaw.config.cassandra.CassandraHistorialService;
+import dev.joseluisgs.tiendaapidaw.rest.productos.dto.PartialUpdate;
 import dev.joseluisgs.tiendaapidaw.rest.productos.dto.ProductoCreateRequest;
 import dev.joseluisgs.tiendaapidaw.rest.productos.dto.ProductoResponse;
 import dev.joseluisgs.tiendaapidaw.rest.productos.dto.ProductoUpdateRequest;
 import dev.joseluisgs.tiendaapidaw.rest.productos.exceptions.ProductoNotFound;
 import dev.joseluisgs.tiendaapidaw.rest.productos.services.ProductosService;
+import dev.joseluisgs.tiendaapidaw.rest.users.repositories.UsersRepository;
 import dev.joseluisgs.tiendaapidaw.utils.pagination.PageResponse;
 import dev.joseluisgs.tiendaapidaw.utils.pagination.PaginationLinksUtils;
 import io.swagger.v3.oas.annotations.Operation;
@@ -15,6 +18,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -24,15 +29,26 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.validation.FieldError;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.*;
 
 /**
  * Controlador de productos del tipo RestController
@@ -51,12 +67,17 @@ public class ProductosRestController {
     // Repositorio de productos
     private final ProductosService productosService;
     private final PaginationLinksUtils paginationLinksUtils;
+    private final CassandraHistorialService historial;
+    private final UsersRepository usersRepository;
 
 
     @Autowired
-    public ProductosRestController(ProductosService productosService, PaginationLinksUtils paginationLinksUtils) {
+    public ProductosRestController(ProductosService productosService, PaginationLinksUtils paginationLinksUtils,
+                                   CassandraHistorialService historial, UsersRepository usersRepository) {
         this.productosService = productosService;
         this.paginationLinksUtils = paginationLinksUtils;
+        this.historial = historial;
+        this.usersRepository = usersRepository;
     }
 
     /**
@@ -104,7 +125,7 @@ public class ProductosRestController {
         // Creamos el objeto de ordenación
         Sort sort = direction.equalsIgnoreCase(Sort.Direction.ASC.name()) ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
         // Creamos cómo va a ser la paginación
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(request.getRequestURL().toString());
+        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(request.getRequestURL().toString());
         Page<ProductoResponse> pageResult = productosService.findAll(marca, categoria, modelo, isDeleted, precioMax, stockMin, PageRequest.of(page, size, sort));
         return ResponseEntity.ok()
                 .header("link", paginationLinksUtils.createLinkHeader(pageResult, uriBuilder))
@@ -129,7 +150,25 @@ public class ProductosRestController {
     @GetMapping("/{id}")
     public ResponseEntity<ProductoResponse> getProductById(@PathVariable Long id) {
         log.info("Buscando producto por id: " + id);
-        return ResponseEntity.ok(productosService.findById(id));
+        ProductoResponse producto = productosService.findById(id);
+        registrarVista(id, producto);
+        return ResponseEntity.ok(producto);
+    }
+
+    private void registrarVista(Long id, ProductoResponse producto) {
+        try {
+            Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
+            if (autenticacion == null || !autenticacion.isAuthenticated()
+                    || autenticacion instanceof AnonymousAuthenticationToken) {
+                return;
+            }
+            usersRepository.findByUsername(autenticacion.getName()).ifPresent(usuario ->
+                    historial.registrarVista(usuario.getId(), id,
+                            (producto.getMarca() == null ? "" : producto.getMarca() + " ")
+                                    + (producto.getModelo() == null ? "" : producto.getModelo())));
+        } catch (Exception e) {
+            log.debug("No se pudo registrar la vista del producto {}: {}", id, e.getMessage());
+        }
     }
 
     /**
@@ -140,7 +179,6 @@ public class ProductosRestController {
      * @throws HttpClientErrorException.BadRequest si el producto no es correcto (400)
      */
     @Operation(summary = "Crea un producto", description = "Crea un producto")
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Producto a crear", required = true)
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Producto creado"),
             @ApiResponse(responseCode = "400", description = "Producto no válido"),
@@ -165,7 +203,6 @@ public class ProductosRestController {
     @Parameters({
             @Parameter(name = "id", description = "Identificador del producto", example = "1", required = true)
     })
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Producto a actualizar", required = true)
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Producto actualizado"),
             @ApiResponse(responseCode = "400", description = "Producto no válido"),
@@ -191,7 +228,6 @@ public class ProductosRestController {
     @Parameters({
             @Parameter(name = "id", description = "Identificador del producto", example = "1", required = true)
     })
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Producto a actualizar", required = true)
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Producto actualizado"),
             @ApiResponse(responseCode = "400", description = "Producto no válido"),
@@ -199,7 +235,8 @@ public class ProductosRestController {
     })
     @PatchMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')") // Solo los administradores pueden acceder
-    public ResponseEntity<ProductoResponse> updatePartialProduct(@PathVariable Long id, @Valid @RequestBody ProductoUpdateRequest productoUpdateRequest) {
+    public ResponseEntity<ProductoResponse> updatePartialProduct(@PathVariable Long id,
+            @Validated(PartialUpdate.class) @RequestBody ProductoUpdateRequest productoUpdateRequest) {
         log.info("Actualizando parcialmente producto por id: " + id + " con producto: " + productoUpdateRequest);
         return ResponseEntity.ok(productosService.update(id, productoUpdateRequest));
     }
@@ -227,24 +264,6 @@ public class ProductosRestController {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
-    /**
-     * Manejador de excepciones de Validación: 400 Bad Request
-     *
-     * @param ex excepción
-     * @return Mapa de errores de validación con el campo y el mensaje
-     */
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public Map<String, String> handleValidationExceptions(
-            MethodArgumentNotValidException ex) {
-        Map<String, String> errors = new HashMap<>();
-        ex.getBindingResult().getAllErrors().forEach((error) -> {
-            String fieldName = ((FieldError) error).getField();
-            String errorMessage = error.getDefaultMessage();
-            errors.put(fieldName, errorMessage);
-        });
-        return errors;
-    }
 
 
     /**

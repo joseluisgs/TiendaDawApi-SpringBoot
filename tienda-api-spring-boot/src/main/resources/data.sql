@@ -72,12 +72,15 @@ values (2, 'USER');
 insert into USUARIOS (nombre, apellidos, username, email, password)
 values ('Test', 'Test Test', 'test', 'test@prueba.net',
         '$2a$10$Pd1yyq2NowcsDf4Cpf/ZXObYFkcycswqHAqBndE1wWJvYwRxlb.Pu');
+-- OJO: este usuario es el 3 (admin=1, user=2). Con Hibernate 7 USER_ROLES tiene PK (user_id, roles),
+-- así que un user_id repetido revienta el arranque
 insert into USER_ROLES (user_id, roles)
-values (2, 'USER');
+values (3, 'USER');
 
 -- Contraseña: Otro1
 insert into USUARIOS (nombre, apellidos, username, email, password)
 values ('otro', 'Otro Otro', 'otro', 'otro@prueba.net',
         '$2a$12$3Q4.UZbvBMBEvIwwjGEjae/zrIr6S50NusUlBcCNmBd2382eyU0bS');
+-- Cuarto usuario -> user_id 4
 insert into USER_ROLES (user_id, roles)
-values (3, 'USER');
+values (4, 'USER');

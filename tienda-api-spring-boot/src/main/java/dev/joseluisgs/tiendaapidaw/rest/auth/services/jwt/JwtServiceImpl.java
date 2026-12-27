@@ -3,11 +3,14 @@ package dev.joseluisgs.tiendaapidaw.rest.auth.services.jwt;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
+import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
@@ -20,21 +23,35 @@ import java.util.function.Function;
 @Service
 @Slf4j
 public class JwtServiceImpl implements JwtService {
-    @Value("${jwt.secret}")
+    @Value("${jwt.secret:}")
     private String jwtSigningKey;
 
     @Value("${jwt.expiration}")
     private Long jwtExpiration;
 
-    /**
-     * Extrae el nombre de usuario del token
-     *
-     * @param token token
-     * @return nombre de usuario
-     */
+    @Value("${spring.profiles.active:}")
+    private String activeProfiles;
+
+    @PostConstruct
+    void checkSigningKey() {
+        if (StringUtils.hasText(jwtSigningKey)) {
+            return;
+        }
+        if (activeProfiles != null && activeProfiles.contains("prod")) {
+            throw new IllegalStateException(
+                    "JWT_SECRET no esta definido. Genera uno (p. ej. openssl rand -base64 64) y "
+                            + "exportalo como variable de entorno antes de arrancar en produccion.");
+        }
+        byte[] random = new byte[64];
+        new SecureRandom().nextBytes(random);
+        jwtSigningKey = Base64.getEncoder().encodeToString(random);
+        log.warn("JWT_SECRET no definido: generado un secreto efimero para esta sesion. "
+                + "Los tokens emitidos no sobreviviran al reinicio.");
+    }
+
     @Override
     public String extractUserName(String token) {
-        log.info("Extracting username from token " + token);
+        log.debug("Extrayendo el usuario del token (firma y expiración verificadas)");
         return extractClaim(token, DecodedJWT::getSubject);
     }
 
@@ -50,30 +67,25 @@ public class JwtServiceImpl implements JwtService {
         return generateToken(new HashMap<>(), userDetails);
     }
 
-    /**
-     * Genera un token con datos extra
-     *
-     * @param token       token
-     * @param userDetails Detalles del usuario
-     * @return token
-     */
     @Override
     public boolean isTokenValid(String token, UserDetails userDetails) {
-        log.info("Validating token " + token + " for user " + userDetails.getUsername());
+        log.debug("Validando el token para el usuario {}", userDetails.getUsername());
         final String userName = extractUserName(token);
         return (userName.equals(userDetails.getUsername())) && !isTokenExpired(token);
     }
 
     /**
-     * Genera un token con datos extra
+     * Decodifica el token VERIFICANDO su firma y su expiración
      *
      * @param token           token
      * @param claimsResolvers Detalles del usuario
      * @return token
+     * @throws com.auth0.jwt.exceptions.JWTVerificationException si la firma o la expiración no valen
      */
     private <T> T extractClaim(String token, Function<DecodedJWT, T> claimsResolvers) {
-        log.info("Extracting claim from token " + token);
-        final DecodedJWT decodedJWT = JWT.decode(token);
+        final DecodedJWT decodedJWT = JWT.require(Algorithm.HMAC512(getSigningKey()))
+                .build()
+                .verify(token);
         return claimsResolvers.apply(decodedJWT);
     }
 

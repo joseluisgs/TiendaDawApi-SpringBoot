@@ -21,6 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 
@@ -95,10 +96,12 @@ public class FileSystemStorageService implements StorageService {
     @Override
     public Stream<Path> loadAll() {
         log.info("Cargando todos los ficheros almacenados");
-        try {
-            return Files.walk(this.rootLocation, 1)
-                    .filter(path -> !path.equals(this.rootLocation))
-                    .map(this.rootLocation::relativize);
+        // lista y se devuelve un stream nuevo para no devolver un stream ya cerrado.
+        try (Stream<Path> walk = Files.walk(this.rootLocation, 1)) {
+            return walk.filter(path -> !path.equals(this.rootLocation))
+                    .map(this.rootLocation::relativize)
+                    .collect(Collectors.toUnmodifiableList())
+                    .stream();
         } catch (IOException e) {
             throw new StorageInternal("Fallo al leer ficheros almacenados " + e);
         }

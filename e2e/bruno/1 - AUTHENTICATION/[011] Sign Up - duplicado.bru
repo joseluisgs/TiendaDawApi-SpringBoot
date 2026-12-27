@@ -1,0 +1,43 @@
+meta {
+  name: Sign Up - duplicado
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/v1/auth/signup
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+      "nombre": "Bruno",
+      "apellidos": "E2E",
+      "username": "bruno_e2e",
+      "email": "bruno_e2e@test.com",
+      "password": "Test1234!",
+      "passwordComprobacion": "Test1234!"
+  }
+}
+
+script:post-response {
+  test("status should be 409", function () {
+      expect(res.getStatus()).to.equal(409);
+  });
+  test("problem+json", function () {
+      expect(res.getHeaders()["content-type"]).to.include("problem+json");
+  });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  El username/email repetido devuelve 409.
+}

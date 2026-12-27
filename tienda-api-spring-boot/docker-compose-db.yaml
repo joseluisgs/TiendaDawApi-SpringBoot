@@ -2,7 +2,7 @@ services:
   # PostgreSQL
   postgres-db:
     container_name: tienda-db_postgres
-    image: postgres:12-alpine
+    image: postgres:16-alpine
     restart: always
     env_file: .env
     environment:
@@ -13,13 +13,19 @@ services:
       - ${POSTGRES_PORT}:5432
     volumes:
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     networks:
       - tienda-network
 
   # MongoDB
   mongo-db:
     container_name: tienda-db_mongo
-    image: mongo:5.0
+    image: mongo:7
     restart: always
     env_file: .env
     environment:
@@ -30,6 +36,12 @@ services:
       - ${MONGO_PORT}:27017
     volumes:
       - ./database/tienda.js:/docker-entrypoint-initdb.d/tienda.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     networks:
       - tienda-network
 
@@ -42,6 +54,34 @@ services:
     command: redis-server --requirepass ${REDIS_PASSWORD}
     ports:
       - ${REDIS_PORT}:6379
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - tienda-network
+
+  # Cassandra (Fase 8): serie histÃ³rica de precios y feed de actividad
+  cassandra-db:
+    container_name: tienda-db_cassandra
+    image: cassandra:4.1
+    restart: always
+    env_file: .env
+    ports:
+      - ${CASSANDRA_PORT:-9042}:9042
+    environment:
+      MAX_HEAP_SIZE: ${CASSANDRA_MAX_HEAP:-1G}
+      HEAP_NEWSIZE: ${CASSANDRA_HEAP_NEWSIZE:-256M}
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe cluster' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
     networks:
       - tienda-network
 
@@ -55,7 +95,8 @@ services:
     ports:
       - 8080:8080
     depends_on:
-      - postgres-db
+      postgres-db:
+        condition: service_healthy
     networks:
       - tienda-network
 
@@ -78,7 +119,8 @@ services:
       ME_CONFIG_BASICAUTH_USERNAME: admin
       ME_CONFIG_BASICAUTH_PASSWORD: admin
     depends_on:
-      - mongo-db
+      mongo-db:
+        condition: service_healthy
     networks:
       - tienda-network
 
@@ -94,10 +136,15 @@ services:
     environment:
       REDIS_HOSTS: local:redis-db:${REDIS_PORT}:${REDIS_DATABASE}:${REDIS_PASSWORD}
     depends_on:
-      - redis-db
+      redis-db:
+        condition: service_healthy
     networks:
       - tienda-network
 
+
+volumes:
+  cassandra-data:
+  mongo-data:
 networks:
   tienda-network:
     driver: bridge

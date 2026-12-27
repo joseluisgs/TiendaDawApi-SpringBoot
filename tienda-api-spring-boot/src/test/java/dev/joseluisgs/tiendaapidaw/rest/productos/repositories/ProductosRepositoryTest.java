@@ -5,18 +5,24 @@ import dev.joseluisgs.tiendaapidaw.rest.productos.models.Producto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.boot.cache.test.autoconfigure.AutoConfigureCache;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // Vamos a probar el repositorio, pero moqueamos la base de datos JPA
 @DataJpaTest
+@AutoConfigureCache // Boot 4 lo quitó del slice: sin él, @EnableCaching no encuentra CacheManager
 class ProductosRepositoryTest {
     //Damos por hecho que funciona bien, ya que es un repositorio de Spring Data JPA
     private final Categoria categoria = new Categoria(null, "TEST", LocalDateTime.now(), LocalDateTime.now(), false);
@@ -56,12 +62,17 @@ class ProductosRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        // Vamos a salvar una categoria
-        entityManager.merge(categoria);
+        // Vamos a salvar una categoria.
+        // persist() en vez de merge(): merge() crea una copia gestionada con un UUID distinto
+        // y deja la instancia original con id null -> los productos referenciaban un
+        // categoria_id inexistente (FK violada). Con persist() la MISMA instancia es gestionada.
+        entityManager.persist(categoria);
+        // Producto usa IDENTITY (el insert se dispara en el propio persist), así que la
+        // categoría tiene que estar ya en la base antes de persistir los productos.
         entityManager.flush();
         // Vamos a salvar dos productos
-        entityManager.merge(producto1);
-        entityManager.merge(producto2);
+        entityManager.persist(producto1);
+        entityManager.persist(producto2);
         entityManager.flush();
     }
 

@@ -1,0 +1,25 @@
+meta {
+  name: GET resumen sin token
+  type: http
+  seq: 60
+}
+
+get {
+  url: {{baseUrl}}/v1/estadisticas/resumen
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("sin token -> 401", function () {
+      expect(res.getStatus()).to.equal(401);
+  });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  Las estadisticas son de ADMIN.
+}

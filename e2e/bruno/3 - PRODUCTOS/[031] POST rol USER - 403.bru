@@ -1,0 +1,42 @@
+meta {
+  name: POST rol USER - 403
+  type: http
+  seq: 31
+}
+
+post {
+  url: {{baseUrl}}/v1/productos
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+body:json {
+  {
+      "marca": "Bruno",
+      "modelo": "Modelo",
+      "descripcion": "Descripcion",
+      "precio": 10,
+      "stock": 1,
+      "categoria": "DEPORTES"
+  }
+}
+
+script:post-response {
+  test("status should be 403", function () {       expect(res.getStatus()).to.equal(403);   });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  La escritura de productos es de ADMIN.
+}

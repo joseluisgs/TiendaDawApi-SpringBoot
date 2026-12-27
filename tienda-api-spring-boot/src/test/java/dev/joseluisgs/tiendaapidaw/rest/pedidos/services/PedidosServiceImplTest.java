@@ -1,6 +1,10 @@
 package dev.joseluisgs.tiendaapidaw.rest.pedidos.services;
 
-import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.*;
+import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.PedidoNotFound;
+import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.PedidoNotItems;
+import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.ProductoBadPrice;
+import dev.joseluisgs.tiendaapidaw.rest.productos.exceptions.ProductoNotFound;
+import dev.joseluisgs.tiendaapidaw.rest.pedidos.exceptions.ProductoNotStock;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.models.LineaPedido;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.models.Pedido;
 import dev.joseluisgs.tiendaapidaw.rest.pedidos.repositories.PedidosRepository;
@@ -21,8 +25,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyLong;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class PedidosServiceImplTest {

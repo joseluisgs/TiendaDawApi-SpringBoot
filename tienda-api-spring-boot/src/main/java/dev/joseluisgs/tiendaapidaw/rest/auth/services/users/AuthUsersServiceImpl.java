@@ -1,36 +1,24 @@
 package dev.joseluisgs.tiendaapidaw.rest.auth.services.users;
 
-import dev.joseluisgs.tiendaapidaw.rest.auth.repositories.AuthUsersRepository;
 import dev.joseluisgs.tiendaapidaw.rest.users.exceptions.UserNotFound;
+import dev.joseluisgs.tiendaapidaw.rest.users.repositories.UsersRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-// Indicamos que es uns ervicio de detalles de usuario
-// Es muy importante esta línea para decir que vamos a usar el servicio de usuarios Spring
-// Otra forma de hacerlo es
-
-/**
- * public interface AuthUsersService {
- * UserDetailsService userDetailsService();
- * }
- * <p>
- * y lugeo usarlo aqui con implements AuthUsersService
- */
 @Service("userDetailsService")
 public class AuthUsersServiceImpl implements AuthUsersService {
 
-    private final AuthUsersRepository authUsersRepository;
+    private final UsersRepository usersRepository;
 
     @Autowired
-    public AuthUsersServiceImpl(AuthUsersRepository authUsersRepository) {
-        this.authUsersRepository = authUsersRepository;
+    public AuthUsersServiceImpl(UsersRepository usersRepository) {
+        this.usersRepository = usersRepository;
     }
-
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UserNotFound {
-        return authUsersRepository.findByUsername(username)
+        return usersRepository.findByUsername(username)
                 .orElseThrow(() -> new UserNotFound("Usuario con username " + username + " no encontrado"));
     }
 }

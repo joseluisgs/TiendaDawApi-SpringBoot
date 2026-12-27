@@ -18,7 +18,12 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
@@ -212,15 +217,13 @@ public class ProductosWebController {
             model.addAttribute("categorias", categorias);
             return "productos/update";
         }
-        log.info("Update POST");
-        System.out.println(id);
-        System.out.println(productoUpdateRequest);
+        log.info("Update POST id={} producto={}", id, productoUpdateRequest);
         var res = productosService.update(id, productoUpdateRequest);
-        System.out.println(res);
+        log.info("Update POST completado: {}", res);
         return "redirect:/productos";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String delete(@PathVariable("id") Long id, HttpSession session) {
 
         // Comprobamos si está logueado
@@ -248,7 +251,11 @@ public class ProductosWebController {
     }
 
     @PostMapping("/update-image/{id}")
-    public String updateProductImage(@PathVariable("id") Long productId, @RequestParam("imagen") MultipartFile imagen) {
+    public String updateProductImage(@PathVariable("id") Long productId, @RequestParam("imagen") MultipartFile imagen, HttpSession session) {
+        if (!isLoggedAndSessionIsActive(session)) {
+            log.info("No hay sesión o no está logueado volvemos al login");
+            return "redirect:/productos/login";
+        }
         log.info("Update POST con imagen");
         productosService.updateImage(productId, imagen, true);
         return "redirect:/productos";

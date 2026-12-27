@@ -1,0 +1,43 @@
+meta {
+  name: POST admin - crear
+  type: http
+  seq: 22
+}
+
+post {
+  url: {{baseUrl}}/v1/categorias
+  body: json
+  auth: bearer
+}
+
+headers {
+  Content-Type: application/json
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+      "nombre": "Bruno Cat",
+      "isDeleted": false
+  }
+}
+
+script:post-response {
+  test("status should be 201", function () {
+      expect(res.getStatus()).to.equal(201);
+  });
+  if (res.getStatus() === 201) {
+      bru.setVar("categoriaId", res.getBody().id);
+  }
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  Solo ADMIN puede crear; guarda el id para el resto de la carpeta.
+}

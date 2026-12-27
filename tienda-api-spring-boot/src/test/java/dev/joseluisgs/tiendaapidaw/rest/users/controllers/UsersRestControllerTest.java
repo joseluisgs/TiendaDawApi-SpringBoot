@@ -1,8 +1,8 @@
 package dev.joseluisgs.tiendaapidaw.rest.users.controllers;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.joseluisgs.tiendaapidaw.rest.users.dto.UserInfoResponse;
 import dev.joseluisgs.tiendaapidaw.rest.users.dto.UserRequest;
 import dev.joseluisgs.tiendaapidaw.rest.users.dto.UserResponse;
@@ -14,9 +14,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.domain.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.test.context.support.WithAnonymousUser;
@@ -28,9 +32,20 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyLong;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 
 @SpringBootTest
@@ -76,7 +91,7 @@ class UsersRestControllerTest {
             .build();
 
     private final String myEndpoint = "/v1/users";
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
     @Autowired
     MockMvc mockMvc; // Cliente MVC
 
@@ -87,7 +102,6 @@ class UsersRestControllerTest {
     @Autowired
     public UsersRestControllerTest(UsersService UsersService) {
         this.usersService = UsersService;
-        mapper.registerModule(new JavaTimeModule()); // Necesario para que funcione LocalDateTime
     }
 
     @Test
@@ -100,7 +114,7 @@ class UsersRestControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON))
                 .andReturn().getResponse();
 
-        assertEquals(403, response.getStatus());
+        assertEquals(401, response.getStatus());
     }
 
     @Test
@@ -118,7 +132,6 @@ class UsersRestControllerTest {
                                 .accept(MediaType.APPLICATION_JSON))
                 .andReturn().getResponse();
 
-        // System.out.println(response.getContentAsString());
         PageResponse<UserResponse> res = mapper.readValue(response.getContentAsString(), new TypeReference<>() {
         });
 
@@ -394,6 +407,6 @@ class UsersRestControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON))
                 .andReturn().getResponse();
 
-        assertEquals(403, response.getStatus());
+        assertEquals(401, response.getStatus());
     }
 }

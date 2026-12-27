@@ -1,0 +1,69 @@
+name: CI
+
+# Verificación automática: unit + cobertura, integración con TestContainers
+# y la suite E2E contra la API real (la arranca el propio runner).
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # MongoDB es la única dependencia externa que necesita el perfil dev
+    # (SQL va con H2 en memoria, Redis tiene el health deshabilitado y
+    # Cassandra es opcional: la API arranca degradada sin él).
+    # Sin este service el health sale 503 y la suite no puede ejecutar.
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        env:
+          MONGO_INITDB_ROOT_USERNAME: admin
+          MONGO_INITDB_ROOT_PASSWORD: adminPassword123
+          MONGO_INITDB_DATABASE: tienda
+        options: >-
+          --health-cmd "mongosh --quiet --eval \"db.adminCommand('ping')\""
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests + cobertura (check)
+        working-directory: tienda-api-spring-boot
+        run: ./gradlew check --console=plain
+
+      - name: Integration tests (TestContainers)
+        working-directory: tienda-api-spring-boot
+        run: ./gradlew integrationTest --console=plain
+
+      - name: Suite E2E (arranca la API él solo)
+        run: node e2e/automation/test-runner.mjs
+        env:
+          # El usuario root vive en la BD 'admin': sin authSource, la URI (que
+          # apunta a 'tienda') intenta autenticar ahi y Mongo responde
+          # AuthenticationFailed, el health se queda en 503 y la suite no
+          # puede ejecutar. En local no pasa porque el init de Mongo crea el
+          # usuario en la propia BD 'tienda'.
+          MONGO_URI: mongodb://admin:adminPassword123@localhost:27017/tienda?authSource=admin
+
+      - name: Informe de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: tienda-api-spring-boot/build/reports/jacoco
+          if-no-files-found: ignore

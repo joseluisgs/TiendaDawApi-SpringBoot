@@ -1,7 +1,8 @@
 package dev.joseluisgs.tiendaapidaw.rest.productos.services;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import dev.joseluisgs.tiendaapidaw.config.cassandra.CassandraHistorialService;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketConfig;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketHandler;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.models.Categoria;
@@ -54,10 +55,11 @@ public class ProductosServiceImpl implements ProductosService {
     private final WebSocketConfig webSocketConfig;
     private final ObjectMapper mapper;
     private final ProductoNotificationMapper productoNotificationMapper;
+    private final CassandraHistorialService historial;
     private WebSocketHandler webSocketService;
 
     @Autowired
-    public ProductosServiceImpl(ProductosRepository productosRepository, CategoriasRepository categoriasRepository, ProductoMapper productoMapper, StorageService storageService, WebSocketConfig webSocketConfig, ProductoNotificationMapper productoNotificationMapper) {
+    public ProductosServiceImpl(ProductosRepository productosRepository, CategoriasRepository categoriasRepository, ProductoMapper productoMapper, StorageService storageService, WebSocketConfig webSocketConfig, ProductoNotificationMapper productoNotificationMapper, ObjectMapper mapper, CassandraHistorialService historial) {
         this.productosRepository = productosRepository;
         this.categoriasRepository = categoriasRepository;
         this.productosMapper = productoMapper;
@@ -65,9 +67,9 @@ public class ProductosServiceImpl implements ProductosService {
         this.webSocketConfig = webSocketConfig;
         // Para enviar mensajes a los clientes ws normales
         webSocketService = webSocketConfig.webSocketProductosHandler();
-        mapper = new ObjectMapper();
+        this.mapper = mapper;
         this.productoNotificationMapper = productoNotificationMapper;
-        // mapper.registerModule(new JavaTimeModule()); // Necesario para que funcione LocalDateTime
+        this.historial = historial;
     }
 
     /**
@@ -204,6 +206,7 @@ public class ProductosServiceImpl implements ProductosService {
         var productoSaved = productosRepository.save(productosMapper.toProduct(productoCreateRequest, categoria));
         // Enviamos la notificación a los clientes ws
         onChange(Notificacion.Tipo.CREATE, productoSaved);
+        historial.registrarPrecio(productoSaved.getId(), productoSaved.getPrecio());
         // Devolvemos el producto guardado
         return productosMapper.toProductResponse(productoSaved);
     }
@@ -237,6 +240,7 @@ public class ProductosServiceImpl implements ProductosService {
         var productoUpdated = productosRepository.save(productosMapper.toProduct(productoUpdateRequest, productoActual, categoria));
         // Enviamos la notificación a los clientes ws
         onChange(Notificacion.Tipo.UPDATE, productoUpdated);
+        historial.registrarPrecio(productoUpdated.getId(), productoUpdated.getPrecio());
         // Devolvemos el producto actualizado
         return productosMapper.toProductResponse(productoUpdated);
     }
@@ -345,7 +349,7 @@ public class ProductosServiceImpl implements ProductosService {
             senderThread.setDaemon(true); // Para que no impida que la aplicación se cierre
             senderThread.start();
             log.info("Hilo de websocket iniciado: {}", data.getId());
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("Error al convertir la notificación a JSON", e);
         }
     }

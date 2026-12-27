@@ -1,8 +1,8 @@
 package dev.joseluisgs.tiendaapidaw.rest.categorias.controllers;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.dto.CategoriaRequest;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.exceptions.CategoriaConflict;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.exceptions.CategoriaNotFound;
@@ -13,10 +13,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.domain.*;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.test.context.support.WithAnonymousUser;
@@ -28,10 +32,19 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -42,16 +55,15 @@ class CategoriasRestControllerTest {
 
     private final Categoria categoria1 = new Categoria(UUID.fromString("b3d4931d-c1c0-468b-a4b6-9814017a7339"), "DEPORTES", LocalDateTime.now(), LocalDateTime.now(), false);
     private final Categoria categoria2 = new Categoria(UUID.fromString("b3d4931d-c1c0-468b-a4b6-9814017a7339"), "ELECTRONICA", LocalDateTime.now(), LocalDateTime.now(), false);
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
     @Autowired
     MockMvc mockMvc; // Cliente MVC
-    @MockBean
+    @MockitoBean
     private CategoriasService categoriasService;
 
     @Autowired
     public CategoriasRestControllerTest(CategoriasService categoriasService) {
         this.categoriasService = categoriasService;
-        mapper.registerModule(new JavaTimeModule()); // Necesario para que funcione LocalDateTime
     }
 
     @Test
@@ -64,7 +76,7 @@ class CategoriasRestControllerTest {
                                 .contentType(MediaType.APPLICATION_JSON))
                 .andReturn().getResponse();
 
-        assertEquals(403, response.getStatus());
+        assertEquals(401, response.getStatus());
     }
 
 
@@ -83,7 +95,6 @@ class CategoriasRestControllerTest {
                                 .accept(MediaType.APPLICATION_JSON))
                 .andReturn().getResponse();
 
-        // System.out.println(response.getContentAsString());
         PageResponse<Categoria> res = mapper.readValue(response.getContentAsString(), new TypeReference<>() {
         });
 
@@ -219,8 +230,6 @@ class CategoriasRestControllerTest {
                                 .content(mapper.writeValueAsString(categoriaDto)))
                 .andReturn().getResponse();
 
-        // System.out.println(response.getContentAsString());
-
         // Assert
         assertAll(
                 () -> assertEquals(400, response.getStatus()),
@@ -244,8 +253,6 @@ class CategoriasRestControllerTest {
                                 // Le paso el body
                                 .content(mapper.writeValueAsString(categoriaDto)))
                 .andReturn().getResponse();
-
-        // System.out.println(response.getContentAsString());
 
         // Assert
         assertAll(
@@ -318,8 +325,6 @@ class CategoriasRestControllerTest {
                                 .content(mapper.writeValueAsString(categoriaDto)))
                 .andReturn().getResponse();
 
-        System.out.println(response.getContentAsString());
-
         // Assert
         assertAll(
                 () -> assertEquals(400, response.getStatus())
@@ -344,8 +349,6 @@ class CategoriasRestControllerTest {
                                 // Le paso el body
                                 .content(mapper.writeValueAsString(categoriaDto)))
                 .andReturn().getResponse();
-
-        // System.out.println(response.getContentAsString());
 
         // Assert
         assertAll(

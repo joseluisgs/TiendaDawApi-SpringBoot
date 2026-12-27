@@ -1,5 +1,8 @@
 package dev.joseluisgs.tiendaapidaw.rest.productos.services;
 
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import dev.joseluisgs.tiendaapidaw.config.cassandra.CassandraHistorialService;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketConfig;
 import dev.joseluisgs.tiendaapidaw.config.websockets.WebSocketHandler;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.models.Categoria;
@@ -23,8 +26,13 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -35,8 +43,19 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ProductosServiceImplTest {
@@ -105,6 +124,10 @@ private final ProductoResponse productoResponse2 = ProductoResponse.builder()
     private WebSocketConfig webSocketConfig;
     @Mock
     private ProductoNotificationMapper productoNotificationMapper;
+    @Mock
+    private CassandraHistorialService historial;
+    @Spy
+    private ObjectMapper mapper = new JsonMapper();
     @InjectMocks
     private ProductosServiceImpl productoService;
     @Captor // Captor de argumentos
@@ -130,7 +153,6 @@ private final ProductoResponse productoResponse2 = ProductoResponse.builder()
 
         // Act
         Page<ProductoResponse> actualPage = productoService.findAll(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), pageable);
-        System.out.println(actualPage.getTotalElements());
         // Assert
         assertAll("findAll",
                 () -> assertNotNull(actualPage),
@@ -471,8 +493,9 @@ private final ProductoResponse productoResponse2 = ProductoResponse.builder()
         // Arrange
         doNothing().when(webSocketHandlerMock).sendMessage(any(String.class));
 
-        // Act
-        productoService.onChange(Notificacion.Tipo.CREATE, any(Producto.class));
+        // Act: any(Producto.class) devuelve null fuera de stubbing/verify y el mapper
+        // de la notificación revienta con NPE -> pasamos un producto real
+        productoService.onChange(Notificacion.Tipo.CREATE, producto1);
     }
 
     @Test

@@ -1,8 +1,8 @@
 package dev.joseluisgs.tiendaapidaw.rest.productos.controllers;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import dev.joseluisgs.tiendaapidaw.rest.categorias.models.Categoria;
 import dev.joseluisgs.tiendaapidaw.rest.productos.dto.ProductoCreateRequest;
 import dev.joseluisgs.tiendaapidaw.rest.productos.dto.ProductoResponse;
@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -33,9 +33,23 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyBoolean;
+import static org.mockito.Mockito.anyLong;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -106,7 +120,7 @@ class ProductosRestControllerTest {
             .build();
 
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new JsonMapper();
     @Autowired
     MockMvc mockMvc; // Cliente MVC
     @MockitoBean
@@ -115,7 +129,6 @@ class ProductosRestControllerTest {
     @Autowired
     public ProductosRestControllerTest(ProductosService productosService) {
         this.productosService = productosService;
-        mapper.registerModule(new JavaTimeModule()); // Necesario para que funcione LocalDateTime
     }
 
 
@@ -344,14 +357,12 @@ class ProductosRestControllerTest {
                                 .content(mapper.writeValueAsString(productoDto)))
                 .andReturn().getResponse();
 
-        // System.out.println(response.getContentAsString());
-
         // Assert
         assertAll(
                 () -> assertEquals(400, response.getStatus()),
                 () -> assertTrue(response.getContentAsString().contains("El precio no puede ser negativo")),
                 () -> assertTrue(response.getContentAsString().contains("El nombre debe tener al menos 3 caracteres")),
-                () -> assertTrue(response.getContentAsString().contains("El modelo no puede estar vacÃ\u00ADo")),
+                () -> assertTrue(response.getContentAsString().contains("El modelo no puede estar vacío")),
                 () -> assertTrue(response.getContentAsString().contains("El stock no puede ser negativo"))
         );
 
@@ -448,8 +459,6 @@ class ProductosRestControllerTest {
                                 // Le paso el body
                                 .content(mapper.writeValueAsString(productoDto)))
                 .andReturn().getResponse();
-
-        System.out.println(response.getContentAsString());
 
         // Assert
         assertAll(

@@ -8,21 +8,24 @@ import dev.joseluisgs.tiendaapidaw.rest.users.dto.UserResponse;
 import dev.joseluisgs.tiendaapidaw.rest.users.exceptions.UserNameOrEmailExists;
 import dev.joseluisgs.tiendaapidaw.rest.users.exceptions.UserNotFound;
 import dev.joseluisgs.tiendaapidaw.rest.users.mappers.UsersMapper;
+import dev.joseluisgs.tiendaapidaw.rest.users.models.Role;
 import dev.joseluisgs.tiendaapidaw.rest.users.models.User;
 import dev.joseluisgs.tiendaapidaw.rest.users.repositories.UsersRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @Slf4j
@@ -32,11 +35,15 @@ public class UsersServiceImpl implements UsersService {
     private final UsersRepository usersRepository;
     private final PedidosRepository pedidosRepository;
     private final UsersMapper usersMapper;
+    // D24b: el cifrado de la contraseña vive AQUÍ, en el dominio del usuario
+    private final PasswordEncoder passwordEncoder;
 
-    public UsersServiceImpl(UsersRepository usersRepository, PedidosRepository pedidosRepository, UsersMapper usersMapper) {
+    public UsersServiceImpl(UsersRepository usersRepository, PedidosRepository pedidosRepository,
+                            UsersMapper usersMapper, PasswordEncoder passwordEncoder) {
         this.usersRepository = usersRepository;
         this.pedidosRepository = pedidosRepository;
         this.usersMapper = usersMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -80,31 +87,64 @@ public class UsersServiceImpl implements UsersService {
     }
 
     @Override
-    @CachePut(key = "#result.id")
+    @CacheEvict(key = "#result.id")
     public UserResponse save(UserRequest userRequest) {
         log.info("Guardando usuario: " + userRequest);
-        // No debe existir otro con el mismo username o email
+        // D24b: la regla de unicidad de username/email vive SOLO aquí (antes la
         usersRepository.findByUsernameEqualsIgnoreCaseOrEmailEqualsIgnoreCase(userRequest.getUsername(), userRequest.getEmail())
                 .ifPresent(u -> {
                     throw new UserNameOrEmailExists("Ya existe un usuario con ese username o email");
                 });
-        return usersMapper.toUserResponse(usersRepository.save(usersMapper.toUser(userRequest)));
+        User usuario = usersMapper.toUser(userRequest);
+        usuario.setPassword(cifrar(userRequest.getPassword(), null));
+        if (usuario.getRoles() == null || usuario.getRoles().isEmpty()) {
+            usuario.setRoles(Set.of(Role.USER));
+        }
+        if (usuario.getIsDeleted() == null) {
+            usuario.setIsDeleted(false);
+        }
+        try {
+            return usersMapper.toUserResponse(usersRepository.save(usuario));
+        } catch (DataIntegrityViolationException ex) {
+            // Si la restricción única de la BD gana la carrera, mismo error de dominio
+            throw new UserNameOrEmailExists("Ya existe un usuario con ese username o email");
+        }
     }
 
     @Override
-    @CachePut(key = "#result.id")
+    // findById guarda un UserInfoResponse → ClassCastException (500) al leerlo después.
+    @CacheEvict(key = "#result.id")
     public UserResponse update(Long id, UserRequest userRequest) {
         log.info("Actualizando usuario: " + userRequest);
-        usersRepository.findById(id).orElseThrow(() -> new UserNotFound(id));
+        User usuarioActual = usersRepository.findById(id).orElseThrow(() -> new UserNotFound(id));
         // No debe existir otro con el mismo username o email, y si existe soy yo mismo
         usersRepository.findByUsernameEqualsIgnoreCaseOrEmailEqualsIgnoreCase(userRequest.getUsername(), userRequest.getEmail())
                 .ifPresent(u -> {
                     if (!u.getId().equals(id)) {
-                        System.out.println("usuario encontrado: " + u.getId() + " Mi id: " + id);
+                        log.debug("Usuario repetido: id {} distinto del id {}", u.getId(), id);
                         throw new UserNameOrEmailExists("Ya existe un usuario con ese username o email");
                     }
                 });
-        return usersMapper.toUserResponse(usersRepository.save(usersMapper.toUser(userRequest, id)));
+        User usuario = usersMapper.toUser(userRequest, id);
+        usuario.setPassword(cifrar(userRequest.getPassword(), usuarioActual.getPassword()));
+        // Si el usuario venía roto (null), se repara con USER / false
+        if (usuario.getRoles() == null || usuario.getRoles().isEmpty()) {
+            Set<Role> rolesActuales = usuarioActual.getRoles();
+            usuario.setRoles(rolesActuales == null || rolesActuales.isEmpty()
+                    ? Set.of(Role.USER)
+                    : rolesActuales);
+        }
+        if (usuario.getIsDeleted() == null) {
+            usuario.setIsDeleted(Boolean.TRUE.equals(usuarioActual.getIsDeleted()));
+        }
+        return usersMapper.toUserResponse(usersRepository.save(usuario));
+    }
+
+    private String cifrar(String password, String actual) {
+        if (password == null || password.isBlank()) {
+            return actual;
+        }
+        return passwordEncoder.encode(password);
     }
 
     @Override

@@ -1,0 +1,27 @@
+# Lo que NO hace falta en el contexto de build de la imagen.
+# Sin esto se envían build/, .gradle/ (cientos de MB) y logs al demonio de Docker.
+
+# Artefactos y caché de Gradle
+build
+.gradle
+
+# Ejecución local
+logs
+storage-dir
+.env
+*.p12
+*.log
+
+# Compose y docs: no forman parte de la imagen
+docker-compose*.yaml
+Dockerfile
+.dockerignore
+*.md
+.git
+.gitignore
+
+# Windows
+gradlew.bat
+
+# Datos de las bases de los contenedores (los usa compose, no la imagen)
+database

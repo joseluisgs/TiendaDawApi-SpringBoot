@@ -1,0 +1,32 @@
+meta {
+  name: GET con token user
+  type: http
+  seq: 21
+}
+
+get {
+  url: {{baseUrl}}/v1/categorias?page=0&size=5
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{userToken}}
+}
+
+script:post-response {
+  test("status should be 200", function () {
+      expect(res.getStatus()).to.equal(200);
+  });
+  test("trae content", function () {
+      expect(res.getBody().content).to.be.an("array");
+  });
+}
+
+settings {
+  encodeUrl: true
+}
+
+docs {
+  Cualquier usuario autenticado puede leer el catalogo.
+}

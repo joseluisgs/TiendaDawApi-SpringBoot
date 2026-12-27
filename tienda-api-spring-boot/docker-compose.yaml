@@ -4,7 +4,7 @@ services:
   # PostgresSQL
   postgres-db:
     container_name: tienda-db_postgres
-    image: postgres:12-alpine
+    image: postgres:16-alpine
     restart: always
     env_file: .env
     environment:
@@ -16,13 +16,19 @@ services:
     volumes:
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
       - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     networks:
       - tienda-network
 
   # MongoDB
   mongo-db:
     container_name: tienda-db_mongo
-    image: mongo:5.0
+    image: mongo:7
     restart: always
     env_file: .env
     environment:
@@ -34,6 +40,12 @@ services:
     volumes:
       - ./database/tienda.js:/docker-entrypoint-initdb.d/tienda.js:ro
       - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     networks:
       - tienda-network
 
@@ -48,6 +60,36 @@ services:
       - ${REDIS_PORT}:6379
     volumes:
       - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - tienda-network
+
+  # Cassandra (Fase 8): serie histórica de precios y feed de actividad
+  cassandra-db:
+    container_name: tienda-db_cassandra
+    image: cassandra:4.1
+    restart: always
+    env_file: .env
+    ports:
+      - ${CASSANDRA_PORT:-9042}:9042
+    environment:
+      # La JVM de Cassandra pide varios GB si no se le pone techo
+      MAX_HEAP_SIZE: ${CASSANDRA_MAX_HEAP:-1G}
+      HEAP_NEWSIZE: ${CASSANDRA_HEAP_NEWSIZE:-256M}
+    volumes:
+      - cassandra-data:/var/lib/cassandra
+    healthcheck:
+      # Tarda ~30-60s en estar lista (es una JVM): por eso el start_period
+      test: ["CMD-SHELL", "cqlsh -e 'describe cluster' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
     networks:
       - tienda-network
 
@@ -59,16 +101,30 @@ services:
     container_name: tienda-api-rest
     restart: always
     env_file: .env
+    environment:
+      # Dentro de la red de compose el host de Cassandra es el servicio, no localhost
+      CASSANDRA_HOSTS: cassandra-db
     ports:
       - ${API_PORT}:3000
     volumes:
       - storage-dir:/app/storage-dir
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- --no-check-certificate https://localhost:3000/actuator/health/liveness || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
     networks:
       - tienda-network
     depends_on:
-      - postgres-db
-      - mongo-db
-      - redis-db
+      postgres-db:
+        condition: service_healthy
+      mongo-db:
+        condition: service_healthy
+      redis-db:
+        condition: service_healthy
+      cassandra-db:
+        condition: service_healthy
 
 # Volúmenes para persistencia de datos
 volumes:
@@ -76,6 +132,7 @@ volumes:
   postgres-data:
   mongo-data:
   redis-data:
+  cassandra-data:
 
 # Red para conectar los contenedores
 networks:
