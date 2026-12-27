@@ -68,8 +68,8 @@ jobs:
         working-directory: tienda-api-spring-boot
         run: ./gradlew integrationTest --console=plain
 
-      - name: Suite E2E (arranca la API él solo)
-        run: node e2e/automation/test-runner.mjs
+      - name: Suite E2E (automation + bruno + newman)
+        run: node e2e/run-all.mjs
         env:
           # El usuario root vive en la BD 'admin': sin authSource, la URI (que
           # apunta a 'tienda') intenta autenticar ahi y Mongo responde
