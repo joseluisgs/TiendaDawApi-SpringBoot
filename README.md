@@ -3,7 +3,7 @@
 [![Java](https://img.shields.io/badge/Java-25-orange)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.1-brightgreen)](https://spring.io/projects/spring-boot)
 [![Gradle](https://img.shields.io/badge/Gradle-9.9.4-blue)](https://gradle.org/)
-[![Tests](https://img.shields.io/badge/tests-203%20unit%20%C2%B7%2022%20int%20%C2%B7%2067%20E2E-brightgreen)](#-estrategia-de-testing)
+[![CI](https://github.com/joseluisgs/TiendaDawApi-SpringBoot/actions/workflows/ci.yml/badge.svg)](https://github.com/joseluisgs/TiendaDawApi-SpringBoot/actions/workflows/ci.yml)
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey)](https://joseluisgs.dev/docs/license/)
 
 ![](images/banner.jpg)
@@ -242,7 +242,7 @@ docker compose down -v
 ### Ejecución de Tests
 
 ```powershell
-# Unit + integración + cobertura (JaCoCo) — no necesita Docker
+# Unit + cobertura (JaCoCo) — no necesita Docker
 .\gradlew.bat build
 
 # Tests de integración REALES con Testcontainers (necesita Docker)
@@ -252,8 +252,10 @@ docker compose down -v
 start build\reports\jacoco\html\index.html
 ```
 
-- `test` ejecuta los unitarios (**203**) y **excluye** los taggeados `integration`.
-- `integrationTest` ejecuta los **22** de integración con PostgreSQL, MongoDB y Redis en contenedor.
+- `test` ejecuta los unitarios y **excluye** los taggeados `integration`.
+- `integrationTest` ejecuta los de integración con PostgreSQL, MongoDB y Redis en contenedor.
+- Cobertura con JaCoCo y **puerta de calidad en CI**: `gradlew check` falla si baja del umbral
+  fijado en `build.gradle.kts` (ahí está la fuente de verdad, no se duplica aquí).
 
 ### Tests E2E con Automation
 
@@ -266,13 +268,13 @@ $env:BASE_URL="https://localhost:3000"; node e2e/automation/test-runner.mjs
 ```
 
 - Node **18+ nativo**, sin `npm install`.
-- Suite de **67 peticiones**: health, seguridad (401/403), auth, categorías, productos, pedidos, users, storage, estadísticas y GraphQL.
+- Suite E2E automatizada: health, seguridad (401/403), auth, categorías, productos, pedidos, users, storage, estadísticas y GraphQL.
 - Si falta MongoDB y hay Docker, levanta **solo** ese servicio y al final lo para **solo si lo ha levantado él**.
 - Sale con **código 0** si todo OK y **1** si algo falla (listo para CI).
 
 ```
 ════════════════════════════════════════
- Total: 67  ·  OK: 67  ·  KO: 0
+ Total: N  ·  OK: N  ·  KO: 0
 ════════════════════════════════════════
 ```
 
