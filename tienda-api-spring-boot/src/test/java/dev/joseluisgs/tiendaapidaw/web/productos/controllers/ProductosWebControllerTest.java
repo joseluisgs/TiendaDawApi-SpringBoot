@@ -30,6 +30,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -260,6 +261,19 @@ class ProductosWebControllerTest {
     }
 
     @Test
+    void createSinSesionRedirigeAlLoginYNoGuardaNada() throws Exception {
+        mockMvc.perform(post("/productos/create")
+                        .with(csrf())
+                        .param("marca", "Babolat")
+                        .param("modelo", "Aero 98")
+                        .param("precio", "120.0"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl(LOGIN_URL));
+
+        verify(productosService, never()).save(any(ProductoCreateRequest.class));
+    }
+
+    @Test
     void createConErroresDeValidacionVuelveAlFormulario() throws Exception {
         stubCategorias();
 
@@ -280,6 +294,7 @@ class ProductosWebControllerTest {
 
         mockMvc.perform(post("/productos/create")
                         .with(csrf())
+                        .sessionAttr("userSession", sesionLogueada())
                         .param("marca", "Babolat")
                         .param("modelo", "Aero 98")
                         .param("descripcion", "Raqueta de tenis")
@@ -316,11 +331,24 @@ class ProductosWebControllerTest {
     }
 
     @Test
+    void updateSinSesionRedirigeAlLoginYNoActualizaNada() throws Exception {
+        mockMvc.perform(post("/productos/update/1")
+                        .with(csrf())
+                        .param("marca", "Babolat")
+                        .param("modelo", "Aero 98"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl(LOGIN_URL));
+
+        verify(productosService, never()).update(anyLong(), any(ProductoUpdateRequest.class));
+    }
+
+    @Test
     void updateConErroresDeValidacionVuelveAlFormulario() throws Exception {
         stubCategorias();
 
         mockMvc.perform(post("/productos/update/1")
                         .with(csrf())
+                        .sessionAttr("userSession", sesionLogueada())
                         .param("marca", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("productos/update"))
@@ -334,6 +362,7 @@ class ProductosWebControllerTest {
 
         mockMvc.perform(post("/productos/update/1")
                         .with(csrf())
+                        .sessionAttr("userSession", sesionLogueada())
                         .param("marca", "Babolat")
                         .param("modelo", "Aero 98")
                         .param("descripcion", "Raqueta de tenis")
