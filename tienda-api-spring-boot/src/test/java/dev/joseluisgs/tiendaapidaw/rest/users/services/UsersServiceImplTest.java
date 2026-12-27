@@ -279,7 +279,7 @@ class UsersServiceImplTest {
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(usersRepository).save(captor.capture());
         String guardada = captor.getValue().getPassword();
-        assertAll("D54 - contraseña cifrada",
+        assertAll("contraseña cifrada",
                 () -> assertNotEquals("secreto123", guardada, "no puede guardarse en claro"),
                 () -> assertTrue(passwordEncoder.matches("secreto123", guardada),
                         "tiene que ser un hash BCrypt válido"));

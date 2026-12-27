@@ -1,5 +1,5 @@
 # Application Test Configuration
-# T30: los tests de integración usan un PostgreSQL REAL de TestContainers (ver
+# Los tests de integración usan un PostgreSQL REAL de TestContainers (ver
 # AbstractIntegrationTest). Aquí NO se declara datasource ni dialect: el bloque H2
 # anterior forzaba `H2Dialect` sobre la conexión de PostgreSQL y Hibernate reventaba
 # al parsear la versión ("NumberFormatException: (Debian").
@@ -19,9 +19,9 @@ spring:
   
   # MongoDB y Redis: los puertos reales los aporta @DynamicPropertySource de
   # AbstractIntegrationTest (contenedores). No dejar aquí localhost:27017: acababa
-  # siendo el URI con el que conectaba el cliente Mongo (T30/D42).
+  # siendo el URI con el que conectaba el cliente Mongo.
   data:
-    # Redis (T30): el prefijo obsoleto era spring.redis.*; el que lee Boot es spring.data.redis.*
+    # Redis: el prefijo obsoleto era spring.redis.*; el que lee Boot es spring.data.redis.*
     redis:
       host: localhost
       port: 6379
@@ -77,14 +77,14 @@ api:
 # Server configuration
 server:
   port: 0
-  # T30: en perfil test no hay SSL (sin esto el keystore se abre con la password vacía
+  # En perfil test no hay SSL (sin esto el keystore se abre con la password vacía
   # que deja server.ssl.key-store-password en application.properties y el contexto revienta)
   ssl:
     enabled: false
   error:
     include-message: always
 
-# CASSANDRA (T52): en tests ni se espera ni se reintenta
+# CASSANDRA: en tests ni se espera ni se reintenta
 cassandra:
   schema:
     max-attempts: 1

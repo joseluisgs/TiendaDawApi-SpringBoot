@@ -11,7 +11,7 @@ COPY gradlew .
 COPY gradle gradle
 COPY src src
 
-# D7: git en Windows no conserva el bit de ejecución, sin esto el build revienta
+# Git en Windows no conserva el bit de ejecución, sin esto el build revienta
 RUN chmod +x gradlew
 
 # Compila y construye el proyecto, podemos evitar los test evitando con -x test

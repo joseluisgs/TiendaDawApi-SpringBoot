@@ -1,6 +1,6 @@
 name: CI
 
-# T40 — verificación automática: unit + cobertura, integración con TestContainers
+# Verificación automática: unit + cobertura, integración con TestContainers
 # y la suite E2E contra la API real (la arranca el propio runner).
 on:
   push:
@@ -11,6 +11,24 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # MongoDB es la única dependencia externa que necesita el perfil dev
+    # (SQL va con H2 en memoria, Redis tiene el health deshabilitado y
+    # Cassandra es opcional: la API arranca degradada sin él).
+    # Sin este service el health sale 503 y la suite no puede ejecutar.
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        env:
+          MONGO_INITDB_ROOT_USERNAME: admin
+          MONGO_INITDB_ROOT_PASSWORD: adminPassword123
+          MONGO_INITDB_DATABASE: tienda
+        options: >-
+          --health-cmd "mongosh --quiet --eval \"db.adminCommand('ping')\""
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4

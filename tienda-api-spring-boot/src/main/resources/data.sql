@@ -73,7 +73,7 @@ insert into USUARIOS (nombre, apellidos, username, email, password)
 values ('Test', 'Test Test', 'test', 'test@prueba.net',
         '$2a$10$Pd1yyq2NowcsDf4Cpf/ZXObYFkcycswqHAqBndE1wWJvYwRxlb.Pu');
 -- OJO: este usuario es el 3 (admin=1, user=2). Con Hibernate 7 USER_ROLES tiene PK (user_id, roles),
--- así que un user_id repetido revienta el arranque (D21)
+-- así que un user_id repetido revienta el arranque
 insert into USER_ROLES (user_id, roles)
 values (3, 'USER');
 
