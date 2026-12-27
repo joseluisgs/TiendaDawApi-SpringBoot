@@ -35,9 +35,9 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-websocket")
     implementation("org.springframework.boot:spring-boot-starter-graphql")
     implementation("org.springframework.boot:spring-boot-starter-mail")
-    // T26: /actuator/health es la base del automation (modo auto y externo)
+    // /actuator/health es la base del automation (modo auto y externo)
     implementation("org.springframework.boot:spring-boot-starter-actuator")
-    // Fase 8 (T47): serie histórica de precios y feed de actividad
+    // Fase 8: serie histórica de precios y feed de actividad
     implementation("org.springframework.boot:spring-boot-starter-data-cassandra")
 
     // NOTA: se elimina thymeleaf-extras-springsecurity6: ninguna plantilla usa sec:*
@@ -61,7 +61,7 @@ dependencies {
     implementation("org.springframework:spring-websocket")
     implementation("org.springframework:spring-messaging")
 
-    // NOTA (T9): fuera jackson-datatype-jsr310 y jackson-dataformat-xml de com.fasterxml.
+    // NOTA: fuera jackson-datatype-jsr310 y jackson-dataformat-xml de com.fasterxml.
     // Boot 4 usa Jackson 3 (tools.jackson.*), que trae el soporte de java.time integrado.
     // El soporte XML no se usaba en ningún punto del código.
 
@@ -101,7 +101,7 @@ tasks.withType<Test> {
     }
 }
 
-// T30: los tests de integración se separan por TAG, no por nombre de clase (antes el filtro
+// Los tests de integración se separan por TAG, no por nombre de clase (antes el filtro
 // por nombre se aplicaba también a la task integrationTest y no ejecutaba NADA).
 // `test` y por tanto `check` no los ejecuta: requieren Docker/TestContainers.
 tasks.test {
@@ -164,10 +164,10 @@ tasks.jacocoTestCoverageVerification {
     dependsOn(tasks.jacocoTestReport)
 
     violationRules {
-        // T12 + D7 + D34: con JaCoCo 0.8.13 el umbral se aplica DE VERDAD sobre Java 25.
+        // Con JaCoCo 0.8.13 el umbral se aplica DE VERDAD sobre Java 25.
         // Dato real medido en la Fase 1 (Boot 4.2.1): 52% lineas / 34% ramas.
         // Fijamos el umbral por debajo de lo medido para que `gradlew build` no se rompa,
-        // y lo subimos en la Fase 5 (T34/T35) a medida que se añadan tests.
+        // y lo subimos en la Fase 5 a medida que se añadan tests.
         // Umbral objetivo final: 75% lineas / 70% ramas (ver seccion 9).
         rule {
             limit {

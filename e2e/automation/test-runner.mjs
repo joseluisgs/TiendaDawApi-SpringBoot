@@ -111,7 +111,7 @@ function spawnApi() {
     env: {
       ...process.env,
       PERFIL: "dev",          // H2 en memoria + cache simple: no necesita Postgres ni Redis
-      SSL_ENABLED: "false",   // T36: SSL conmutable para que el runner hable http://
+      SSL_ENABLED: "false",   // SSL conmutable para que el runner hable http://
       API_PORT: "3000",
       SPRING_OUTPUT_ANSI_ENABLED: "NEVER",
     },
@@ -218,7 +218,7 @@ async function runSuite() {
     passwordComprobacion: "Test1234!",
   });
 
-  // ============================ HEALTH (T26) ============================
+  // ============================ HEALTH ============================
   await test("Health: GET /actuator/health → 200 con status", async () => {
     const r = await req("GET", "/actuator/health");
     assertEq(st(r), 200, "status");
@@ -242,7 +242,7 @@ async function runSuite() {
     assertEq(st(r), 401, "status");
   });
 
-  // ============================ SEGURIDAD (T22/T25) ============================
+  // ============================ SEGURIDAD ============================
   await test("Seguridad: GET /v1/categorias sin token → 401 con ProblemDetail", async () => {
     const r = await req("GET", "/v1/categorias");
     assertEq(st(r), 401, "status");
@@ -631,14 +631,14 @@ async function runSuite() {
     assertIn(st(r), [200, 204], "status");
   });
 
-  // ============================ STORAGE (T42: ahora /v1/storage) ============================
+  // ============================ STORAGE (ahora /v1/storage) ============================
   await test("Storage: GET /v1/storage/{fichero inexistente} → 404 con ProblemDetail", async () => {
     const r = await req("GET", "/v1/storage/no-existe-automation.png");
     assertEq(st(r), 404, "status");
     assertEq(r.json?.status, 404, "problem.status");
   });
 
-  // ============================ ESTADÍSTICAS (T50) ============================
+  // ============================ ESTADÍSTICAS ============================
   await test("Estadísticas: GET sin token → 401 con ProblemDetail", async () => {
     const r = await req("GET", "/v1/estadisticas/resumen");
     assertEq(st(r), 401, "status");
@@ -723,7 +723,7 @@ async function runSuite() {
   });
 
   await test("Estadísticas: precios → 200 (o 503 si Cassandra no está, nunca 500)", async () => {
-    // T49: el punto de precio solo se registra al crear o actualizar por API; en una
+    // El punto de precio solo se registra al crear o actualizar por API; en una
     // BD recién puesta a cero el producto 1 (de data.sql) todavía no tiene ninguno.
     const prod = await req("GET", "/v1/productos/1");
     assertEq(st(prod), 200, "GET producto 1");
@@ -798,7 +798,7 @@ async function main() {
 
     if (!responde) {
       if (!process.env.BASE_URL) {
-        // ---------- T37: infra mínima que ÉL necesite y ÉL levante ----------
+        // ---------- Infra mínima que ÉL necesite y ÉL levante ----------
         if (!(await mongoResponde())) {
           if (dockerAvailable() && !serviceRunning("mongo-db")) {
             log("🐘 MongoDB no responde: levantando SOLO mongo-db con docker compose...");

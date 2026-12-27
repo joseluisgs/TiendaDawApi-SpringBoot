@@ -1,7 +1,7 @@
 # Documentos de trabajo interno (no se commitean)
 GUIA-MEJORA.md
 
-# Secretos y credenciales (T21): nunca al repositorio
+# Secretos y credenciales: nunca al repositorio
 .env
 .env.*
 !.env.example

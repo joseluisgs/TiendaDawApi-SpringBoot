@@ -46,7 +46,7 @@
                 <a class="btn btn-primary btn-sm" th:href="@{/productos/details/{id}(id=${producto.id})}">Detalles</a>
                 <a class="btn btn-secondary btn-sm" th:href="@{/productos/update/{id}(id=${producto.id})}">Editar</a>
                 <a class="btn btn-info btn-sm" th:href="@{/productos/update-image/{id}(id=${producto.id})}">Imagen</a>
-                <!-- T23: el borrado era un GET con enlace; ahora es un POST con su token CSRF -->
+                <!-- El borrado era un GET con enlace; ahora es un POST con su token CSRF -->
                 <form class="d-inline" method="post"
                       th:action="@{/productos/delete/{id}(id=${producto.id})}">
                     <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>

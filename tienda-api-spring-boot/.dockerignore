@@ -1,4 +1,4 @@
-# T33: lo que NO hace falta en el contexto de build de la imagen.
+# Lo que NO hace falta en el contexto de build de la imagen.
 # Sin esto se envían build/, .gradle/ (cientos de MB) y logs al demonio de Docker.
 
 # Artefactos y caché de Gradle

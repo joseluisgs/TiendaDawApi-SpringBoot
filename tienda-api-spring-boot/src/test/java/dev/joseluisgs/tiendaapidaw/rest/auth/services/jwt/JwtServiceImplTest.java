@@ -45,7 +45,7 @@ class JwtServiceImplTest {
     }
 
     @Test
-    @DisplayName("Un token firmado con OTRO secreto se rechaza (T20)")
+    @DisplayName("Un token firmado con OTRO secreto se rechaza")
     void extractUserName_tokenForjado_lanzaJWTVerificationException() {
         String forjado = JWT.create()
                 .withSubject("admin")
@@ -57,7 +57,7 @@ class JwtServiceImplTest {
     }
 
     @Test
-    @DisplayName("Un token caducado se rechaza aunque la firma sea buena (T20)")
+    @DisplayName("Un token caducado se rechaza aunque la firma sea buena")
     void extractUserName_tokenCaducado_lanzaJWTVerificationException() {
         String caducado = JWT.create()
                 .withSubject("admin")

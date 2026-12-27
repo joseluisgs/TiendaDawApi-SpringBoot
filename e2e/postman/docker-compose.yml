@@ -1,4 +1,4 @@
-# T54 — Newman en contenedor (sin npm), igual que en las tiendas .NET.
+# Newman en contenedor (sin npm), igual que en las tiendas .NET.
 # Se lanza desde e2e/run-all.mjs o a mano:
 #   docker compose -f e2e/postman/docker-compose.yml run --rm newman
 services:

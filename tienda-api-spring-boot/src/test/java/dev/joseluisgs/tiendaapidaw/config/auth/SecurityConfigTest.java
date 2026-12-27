@@ -41,7 +41,7 @@ class SecurityConfigTest {
     }
 
     @Test
-    @DisplayName("Escribir en la API sin token -> 401 con ProblemDetail (T25)")
+    @DisplayName("Escribir en la API sin token -> 401 con ProblemDetail")
     void postProductos_sinToken_devuelve401() throws Exception {
         mockMvc.perform(post("/v1/productos")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -61,7 +61,7 @@ class SecurityConfigTest {
     }
 
     @Test
-    @DisplayName("Autenticado pero sin rol: DELETE /v1/users/{id} como USER -> 403 con ProblemDetail (T25)")
+    @DisplayName("Autenticado pero sin rol: DELETE /v1/users/{id} como USER -> 403 con ProblemDetail")
     @WithMockUser(username = "pepe", password = "pepe", roles = {"USER"})
     void deleteUsers_comoUser_devuelve403() throws Exception {
         mockMvc.perform(delete("/v1/users/1"))
@@ -89,7 +89,7 @@ class SecurityConfigTest {
     }
 
     @Test
-    @DisplayName("Un token FIRMADO CON OTRO SECRETO se rechaza con 401 (T20 + T22)")
+    @DisplayName("Un token FIRMADO CON OTRO SECRETO se rechaza con 401")
     void peticionConTokenForjado_devuelve401() throws Exception {
         String forjado = JWT.create()
                 .withSubject("admin")
