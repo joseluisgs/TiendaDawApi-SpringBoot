@@ -11,10 +11,11 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # MongoDB es la única dependencia externa que necesita el perfil dev
-    # (SQL va con H2 en memoria, Redis tiene el health deshabilitado y
-    # Cassandra es opcional: la API arranca degradada sin él).
-    # Sin este service el health sale 503 y la suite no puede ejecutar.
+    # MongoDB y Cassandra son las dependencias externas del perfil dev
+    # (SQL va con H2 en memoria y Redis tiene el health deshabilitado).
+    # Sin Mongo el health sale 503 y la suite no puede ejecutar; sin
+    # Cassandra la suite pasa en modo degradado (el histórico de precios
+    # responde 503) y no se prueba el camino real.
     services:
       mongo:
         image: mongo:7
@@ -29,18 +30,35 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      # Misma versión que el entorno local. El health espera a que cqlsh
+      # responda: el job no empieza hasta que Cassandra acepta consultas,
+      # así el inicializador de la API crea el keyspace al primer intento
+      # y la suite E2E ejerce el histórico de precios de verdad (200).
+      cassandra:
+        image: cassandra:4.1
+        ports:
+          - 9042:9042
+        env:
+          MAX_HEAP_SIZE: 1G
+          HEAP_NEWSIZE: 256M
+        options: >-
+          --health-cmd "cqlsh -e 'describe cluster'"
+          --health-interval 10s
+          --health-timeout 10s
+          --health-retries 30
+          --health-start-period 40s
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Java 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Unit tests + cobertura (check)
         working-directory: tienda-api-spring-boot
@@ -62,7 +80,7 @@ jobs:
 
       - name: Informe de cobertura
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: jacoco-report
           path: tienda-api-spring-boot/build/reports/jacoco
