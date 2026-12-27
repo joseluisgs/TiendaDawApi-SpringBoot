@@ -17,3 +17,7 @@ GUIA-MEJORA.md
 e2e/**/reports/
 
 e2e/logs/
+
+# IDEs
+**/.idea/
+.vscode/

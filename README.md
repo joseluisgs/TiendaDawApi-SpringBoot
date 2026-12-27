@@ -265,9 +265,9 @@ $env:BASE_URL="https://localhost:3000"; node e2e/automation/test-runner.mjs
 
 ## 📚 Documentación
 
-- **Postman**: [`Tienda API Spring Boot.postman_collection.json`](Tienda%20API%20Spring%20Boot.postman_collection.json) — colección con todas las rutas reales.
+- **Postman**: [`e2e/postman/Tienda-SpringBoot.postman_collection.json`](e2e/postman/Tienda-SpringBoot.postman_collection.json) — colección con todas las rutas reales.
 - **GraphQL**: [`graphql.md`](graphql.md) y cliente de ejemplo en [`extras/graphql-client-js`](extras/graphql-client-js).
-- **WebSocket**: [`tienda-api-spring-boot/src/main/java/dev/joseluisgs/tiendaapidaw/websockets/README.md`](tienda-api-spring-boot/src/main/java/dev/joseluisgs/tiendaapidaw/websockets/README.md).
+- **WebSocket**: [`tienda-api-spring-boot/src/main/java/dev/joseluisgs/tiendaapidaw/websockets/README.md`](tienda-api-spring-boot/src/main/java/dev/joseluisgs/tiendaapidaw/websockets/README.md) y clientes de ejemplo en [`extras/websocket-client-js`](extras/websocket-client-js) (HTML) y [`extras/web-socket-client`](extras/web-socket-client) (Java).
 
 ## 🧑 Autor
 
