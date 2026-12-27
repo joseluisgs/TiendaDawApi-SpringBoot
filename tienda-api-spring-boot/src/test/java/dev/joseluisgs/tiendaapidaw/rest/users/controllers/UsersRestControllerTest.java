@@ -3,6 +3,7 @@ package dev.joseluisgs.tiendaapidaw.rest.users.controllers;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
+import dev.joseluisgs.tiendaapidaw.rest.pedidos.services.PedidosService;
 import dev.joseluisgs.tiendaapidaw.rest.users.dto.UserInfoResponse;
 import dev.joseluisgs.tiendaapidaw.rest.users.dto.UserRequest;
 import dev.joseluisgs.tiendaapidaw.rest.users.dto.UserResponse;
@@ -97,6 +98,9 @@ class UsersRestControllerTest {
 
     @MockitoBean
     private UsersService usersService;
+
+    @MockitoBean
+    private PedidosService pedidosService;
 
 
     @Autowired
@@ -408,5 +412,41 @@ class UsersRestControllerTest {
                 .andReturn().getResponse();
 
         assertEquals(401, response.getStatus());
+    }
+
+    @Test
+    @WithUserDetails("admin")
+    void getPedidosByUsuario_ordenAscendente() throws Exception {
+        var myLocalEndpoint = myEndpoint + "/me/pedidos";
+
+        when(pedidosService.findByIdUsuario(anyLong(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 10), 0));
+
+        MockHttpServletResponse response = mockMvc.perform(
+                        get(myLocalEndpoint)
+                                .param("direction", "asc")
+                                .accept(MediaType.APPLICATION_JSON)
+                                .contentType(MediaType.APPLICATION_JSON))
+                .andReturn().getResponse();
+
+        assertEquals(200, response.getStatus());
+    }
+
+    @Test
+    @WithUserDetails("admin")
+    void getPedidosByUsuario_ordenDescendente() throws Exception {
+        var myLocalEndpoint = myEndpoint + "/me/pedidos";
+
+        when(pedidosService.findByIdUsuario(anyLong(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 10), 0));
+
+        MockHttpServletResponse response = mockMvc.perform(
+                        get(myLocalEndpoint)
+                                .param("direction", "desc")
+                                .accept(MediaType.APPLICATION_JSON)
+                                .contentType(MediaType.APPLICATION_JSON))
+                .andReturn().getResponse();
+
+        assertEquals(200, response.getStatus());
     }
 }
