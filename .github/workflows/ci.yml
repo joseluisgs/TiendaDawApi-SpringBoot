@@ -52,6 +52,13 @@ jobs:
 
       - name: Suite E2E (arranca la API él solo)
         run: node e2e/automation/test-runner.mjs
+        env:
+          # El usuario root vive en la BD 'admin': sin authSource, la URI (que
+          # apunta a 'tienda') intenta autenticar ahi y Mongo responde
+          # AuthenticationFailed, el health se queda en 503 y la suite no
+          # puede ejecutar. En local no pasa porque el init de Mongo crea el
+          # usuario en la propia BD 'tienda'.
+          MONGO_URI: mongodb://admin:adminPassword123@localhost:27017/tienda?authSource=admin
 
       - name: Informe de cobertura
         if: always()
