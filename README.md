@@ -384,9 +384,9 @@ $env:BASE_URL="https://localhost:3000"; node e2e/automation/test-runner.mjs
 
 ## 🧑 Autor
 
-Codificado con :sparkling_heart: por [José Luis González Sánchez](https://twitter.com/JoseLuisGS_)
+Codificado con :sparkling_heart: por [José Luis González Sánchez](https://joseluisgs.dev)
 
-[![Twitter](https://img.shields.io/twitter/follow/JoseLuisGS_?style=social)](https://twitter.com/JoseLuisGS_)
+[![Twitter](https://img.shields.io/twitter/follow/JoseLuisGS_?style=social)](https://x.com/JoseLuisGSDev)
 [![GitHub](https://img.shields.io/github/followers/joseluisgs?style=social)](https://github.com/joseluisgs)
 [![GitHub](https://img.shields.io/github/stars/joseluisgs?style=social)](https://github.com/joseluisgs)
 
@@ -396,29 +396,23 @@ Codificado con :sparkling_heart: por [José Luis González Sánchez](https://twi
   Cualquier cosa que necesites házmelo saber por si puedo ayudarte 💬.
 </p>
 <p>
- <a href="https://joseluisgs.dev" target="_blank">
-        <img src="https://joseluisgs.github.io/img/favicon.png"
-    height="30">
-    </a>  &nbsp;&nbsp;
+    <a href="https://joseluisgs.dev/" target="_blank">
+        <img loading="lazy" src="https://github.com/joseluisgs/joseluisgs/raw/master/images/social-icons/favicon.png" height="32">
+    </a>&nbsp;
     <a href="https://github.com/joseluisgs" target="_blank">
-        <img src="https://distreau.com/github.svg"
-    height="30">
-    </a> &nbsp;&nbsp;
-        <a href="https://twitter.com/JoseLuisGS_" target="_blank">
-        <img src="https://i.imgur.com/U4Uiaef.png"
-    height="30">
-    </a> &nbsp;&nbsp;
-        <a href="https://www.linkedin.com/in/joseluisgonsan" target="_blank">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/LinkedIn_logo_initials.png/768px-LinkedIn_logo_initials.png"
-    height="30">
-    </a>  &nbsp;&nbsp;
-    <a href="https://g.dev/joseluisgs" target="_blank">
-        <img loading="lazy" src="https://googlediscovery.com/wp-content/uploads/google-developers.png"
-    height="30">
-    </a>  &nbsp;&nbsp;
-<a href="https://www.youtube.com/@joseluisgs" target="_blank">
-        <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/e/ef/Youtube_logo.png"
-    height="30">
+        <img loading="lazy" src="https://github.com/joseluisgs/joseluisgs/raw/master/images/social-icons/github.svg" height="32">
+    </a>&nbsp;
+    <a href="https://www.linkedin.com/in/JoseLuisGSDev" target="_blank">
+        <img loading="lazy" src="https://github.com/joseluisgs/joseluisgs/raw/master/images/social-icons/linkedin.png" height="32">
+    </a>&nbsp;
+    <a href="https://www.youtube.com/@joseluisgs" target="_blank">
+        <img loading="lazy" src="https://github.com/joseluisgs/joseluisgs/raw/master/images/social-icons/youtube.png" height="32">
+    </a>&nbsp;
+    <a href="https://x.com/JoseLuisGSDev" target="_blank">
+        <img loading="lazy" src="https://github.com/joseluisgs/joseluisgs/raw/master/images/social-icons/twitter.png" height="32">
+    </a>&nbsp;
+    <a href="https://www.instagram.com/joseluisgs.dev/" target="_blank">
+        <img loading="lazy" src="https://github.com/joseluisgs/joseluisgs/raw/master/images/social-icons/instagram.png" height="32">
     </a>
 </p>
 
