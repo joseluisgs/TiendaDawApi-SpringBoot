@@ -17,18 +17,19 @@ $env:BASE_URL = "http://localhost:3000"
 node e2e/automation/test-runner.mjs
 ```
 
-### Resultado verificado (2026-12-26)
+### Resultado (esquema — los conteos los imprime cada suite al ejecutar)
 
 ```
 ════════════════════════════════════════
- ✅ automation         OK     67/67 peticiones
- ✅ bruno              OK     30/30 peticiones
- ✅ postman (newman)   OK     29 peticiones · 34 test-scripts · 0 fallos
+ ✅ automation         OK     todas las peticiones
+ ✅ bruno              OK     todas las peticiones
+ ✅ postman (newman)   OK     todas las peticiones · 0 fallos
 ════════════════════════════════════════   exit 0
-3 reset de datos (uno antes de cada suite)
+un reset de datos antes de cada suite
 ```
 
-> **126 peticiones E2E** entre las tres colecciones.
+> Las tres colecciones cubren la API de punta a punta (auth, CRUD, pedidos,
+> storage, estadísticas y GraphQL).
 
 ## ⚠️ Por qué hay que reiniciar la BD entre suites
 
@@ -56,8 +57,8 @@ responsable de su estado.
 e2e/
 ├── run-all.mjs              Orquestador: reset → suite → reset → suite...
 ├── automation/
-│   └── test-runner.mjs      67 peticiones; modo auto y externo (BASE_URL)
-├── bruno/                   Colección Bruno (30 peticiones)
+│   └── test-runner.mjs      suite de automation; modo auto y externo (BASE_URL)
+├── bruno/                   Colección Bruno
 │   ├── bruno.json
 │   ├── environments/local.bru
 │   ├── 0 - SETUP/           health + limpieza de variables
@@ -69,7 +70,7 @@ e2e/
 │   ├── 6 - ESTADISTICAS/    401 sin token, resumen, inventario
 │   ├── 7 - GRAPHQL/         con y sin token
 │   └── 90 - TEARDOWN/       deja las variables limpias
-└── postman/                 Colección para newman (29 peticiones)
+└── postman/                 Colección para newman
     ├── Tienda-SpringBoot.postman_collection.json
     ├── Tienda-SpringBoot.postman_environment.json
     ├── docker-compose.yml   newman en postman/newman:alpine
