@@ -167,8 +167,14 @@ public class ProductosWebController {
     @PostMapping("/create")
     public String create(@Valid @ModelAttribute("producto") ProductoCreateRequest productoDto,
                          BindingResult result,
-                         Model model) {
+                         Model model,
+                         HttpSession session) {
         log.info("Create POST");
+        // Comprobamos si está logueado: sin sesión no se crea nada
+        if (!isLoggedAndSessionIsActive(session)) {
+            log.info("No hay sesión o no está logueado volvemos al login");
+            return "redirect:/productos/login";
+        }
         if (result.hasErrors()) {
             var categorias = categoriasService.findAll(Optional.empty(), Optional.empty(), PageRequest.of(0, 1000))
                     .get()
@@ -209,7 +215,12 @@ public class ProductosWebController {
     }
 
     @PostMapping("/update/{id}")
-    public String updateProduct(@PathVariable("id") Long id, @Valid @ModelAttribute("producto") ProductoUpdateRequest productoUpdateRequest, BindingResult result, Model model) {
+    public String updateProduct(@PathVariable("id") Long id, @Valid @ModelAttribute("producto") ProductoUpdateRequest productoUpdateRequest, BindingResult result, Model model, HttpSession session) {
+        // Comprobamos si está logueado: sin sesión no se actualiza nada
+        if (!isLoggedAndSessionIsActive(session)) {
+            log.info("No hay sesión o no está logueado volvemos al login");
+            return "redirect:/productos/login";
+        }
         if (result.hasErrors()) {
             var categorias = categoriasService.findAll(Optional.empty(), Optional.empty(), PageRequest.of(0, 1000))
                     .get()

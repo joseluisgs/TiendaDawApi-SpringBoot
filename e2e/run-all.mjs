@@ -119,7 +119,10 @@ function pararApiEnPuerto(puerto) {
         `ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }`],
         { encoding: "utf8", shell: false });
     } else {
-      spawnSync("sh", ["-c", `lsof -ti:${puerto} | xargs -r kill -9`], { encoding: "utf8" });
+      // -sTCP:LISTEN es ESSENCIAL: sin el, lsof -i tambien devuelve las
+      // conexiones ESTABLISHED hacia el puerto (los keep-alive del propio
+      // orquestador) y nos matariamos a nosotros mismos con exit 137.
+      spawnSync("sh", ["-c", `lsof -t -iTCP:${puerto} -sTCP:LISTEN | xargs -r kill -9`], { encoding: "utf8" });
     }
   } catch { /* no había nada escuchando */ }
 }
@@ -179,12 +182,14 @@ function arrancarApi() {
 
 function pararApi() {
   if (!apiProceso?.pid) return;
-  try {
+  if (process.platform === "win32") {
     spawnSync("taskkill", ["/pid", String(apiProceso.pid), "/T", "/F"], { shell: true });
-  } catch {
-    try { process.kill(apiProceso.pid); } catch { /* ya estaba */ }
   }
   apiProceso = null;
+  // En Linux/macOS no existe taskkill y matar el wrapper de gradlew NO mata al
+  // JVM: sin esto, la siguiente arrancada choca en el puerto ocupado. Liberar
+  // el puerto solo se hace aqui si esta API la hemos arrancado nosotros.
+  pararApiEnPuerto(new URL(BASE_URL).port || "3000");
 }
 
 // ---------------------------------------------------------------- RESET
@@ -301,9 +306,15 @@ function suiteNewman() {
   }
   if (disponible("docker")) {
     log("  🐳 newman en contenedor (postman/newman:alpine)");
+    // Dentro de un contenedor "localhost" es el propio contenedor y la suite
+    // no llegaria a la API: hay que apuntar al host (el compose resuelve
+    // host.docker.internal con extra_hosts, en Windows y en Linux).
+    const baseUrlDocker = BASE_URL.replace(
+      /^(https?:\/\/)(localhost|127\.0\.0\.1)(:\d+)?/,
+      "$1host.docker.internal$3");
     const res = spawnSync(
       `docker compose -f docker-compose.yml run --rm --no-deps newman`,
-      { cwd: dir, encoding: "utf8", shell: true, env: { ...process.env, BASE_URL } });
+      { cwd: dir, encoding: "utf8", shell: true, env: { ...process.env, BASE_URL: baseUrlDocker } });
     process.stdout.write(res.stdout || "");
     process.stderr.write(res.stderr || "");
     return res.status === 0;

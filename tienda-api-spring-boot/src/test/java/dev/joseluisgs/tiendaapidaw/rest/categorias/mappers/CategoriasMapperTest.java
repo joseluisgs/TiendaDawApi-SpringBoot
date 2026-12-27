@@ -30,12 +30,32 @@ class CategoriasMapperTest {
 
     @Test
     public void whenToCategoriaWithExistingCategoria_thenReturnUpdatedCategoria() {
+        CategoriaRequest cambios = new CategoriaRequest("ACTUALIZADA", true);
 
-        Categoria updatedCategoria = categoriaMapper.toCategoria(categoriaRequest);
+        Categoria actualizada = categoriaMapper.toCategoria(cambios, categoria);
 
         assertAll("whenToCategoriaWithExistingCategoria_thenReturnUpdatedCategoria",
-                () -> assertEquals(categoriaRequest.getNombre(), updatedCategoria.getNombre()),
-                () -> assertEquals(categoriaRequest.getIsDeleted(), updatedCategoria.getIsDeleted())
+                () -> assertEquals("ACTUALIZADA", actualizada.getNombre()),
+                () -> assertEquals(Boolean.TRUE, actualizada.getIsDeleted()),
+                () -> assertEquals(categoria.getId(), actualizada.getId()),
+                () -> assertEquals(categoria.getCreatedAt(), actualizada.getCreatedAt())
+        );
+    }
+
+    /**
+     * Si la peticion viene sin nombre ni isDeleted (PATCH parcial), el mapper
+     * tiene que conservar los valores que ya tenia la categoria.
+     */
+    @Test
+    public void whenToCategoriaWithNulls_thenKeepExistingValues() {
+        CategoriaRequest sinCambios = new CategoriaRequest(null, null);
+
+        Categoria conservada = categoriaMapper.toCategoria(sinCambios, categoria);
+
+        assertAll("whenToCategoriaWithNulls_thenKeepExistingValues",
+                () -> assertEquals(categoria.getNombre(), conservada.getNombre()),
+                () -> assertEquals(categoria.getIsDeleted(), conservada.getIsDeleted()),
+                () -> assertEquals(categoria.getId(), conservada.getId())
         );
     }
 }

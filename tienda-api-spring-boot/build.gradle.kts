@@ -165,10 +165,10 @@ tasks.jacocoTestCoverageVerification {
 
     violationRules {
         // Con JaCoCo 0.8.13 el umbral se aplica DE VERDAD sobre Java 25.
-        // Dato real medido (suite completa): 78.6% lineas / 67.3% ramas.
-        // Fijamos el umbral por debajo de lo medido para que `gradlew build`
-        // no se rompa por variaciones minimas y aun asi haya puerta de calidad
-        // en CI: cualquier perdida por debajo de 75/65 hace fallar el build.
+        // Dato real medido (suite completa): 80.8% lineas / 72.0% ramas.
+        // Los umbrales son la META del plan (75/70): si una modificacion los
+        // baja, el build falla y hay que anadir tests. LINE deja margen
+        // (5.8 puntos); BRANCH va mas justo (2), asi que vigilarlo.
         rule {
             limit {
                 minimum = "0.75".toBigDecimal()
@@ -177,7 +177,7 @@ tasks.jacocoTestCoverageVerification {
         }
         rule {
             limit {
-                minimum = "0.65".toBigDecimal()
+                minimum = "0.70".toBigDecimal()
                 counter = "BRANCH"
             }
         }
