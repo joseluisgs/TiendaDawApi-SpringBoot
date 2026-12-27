@@ -271,6 +271,9 @@ $env:BASE_URL="https://localhost:3000"; node e2e/automation/test-runner.mjs
 - Suite E2E automatizada: health, seguridad (401/403), auth, categorías, productos, pedidos, users, storage, estadísticas y GraphQL.
 - Si falta MongoDB y hay Docker, levanta **solo** ese servicio y al final lo para **solo si lo ha levantado él**.
 - Sale con **código 0** si todo OK y **1** si algo falla (listo para CI).
+- Para las **tres suites** (automation + bruno + newman) con reset de datos
+  entre ellas: `node e2e/run-all.mjs`. Es exactamente lo que ejecuta CI;
+  el detalle de cada colección está en [`e2e/README.md`](e2e/README.md).
 
 ```
 ════════════════════════════════════════
