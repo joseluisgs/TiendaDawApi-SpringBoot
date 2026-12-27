@@ -118,10 +118,15 @@
         <textarea
           id="query"
           rows="10"
-          placeholder="Escribe tu query de GraphQL aquí...&#10;{&#10;  hello&#10;}"
+          placeholder="Escribe tu query de GraphQL aquí...&#10;{&#10;  productos { id marca modelo precio }&#10;}"
         >
 {
-  hello
+  productos {
+    id
+    marca
+    modelo
+    precio
+  }
 }</textarea
         >
       </div>
