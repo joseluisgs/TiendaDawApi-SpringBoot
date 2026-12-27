@@ -119,7 +119,10 @@ function pararApiEnPuerto(puerto) {
         `ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }`],
         { encoding: "utf8", shell: false });
     } else {
-      spawnSync("sh", ["-c", `lsof -ti:${puerto} | xargs -r kill -9`], { encoding: "utf8" });
+      // -sTCP:LISTEN es ESSENCIAL: sin el, lsof -i tambien devuelve las
+      // conexiones ESTABLISHED hacia el puerto (los keep-alive del propio
+      // orquestador) y nos matariamos a nosotros mismos con exit 137.
+      spawnSync("sh", ["-c", `lsof -t -iTCP:${puerto} -sTCP:LISTEN | xargs -r kill -9`], { encoding: "utf8" });
     }
   } catch { /* no había nada escuchando */ }
 }
